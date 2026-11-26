@@ -357,7 +357,7 @@ class Economy(commands.Cog):
         await interaction.response.send_message(
             f"✅ {verb}: {COIN} **{fmt(abs(delta))}** {'a' if delta >= 0 else 'de'} {usuario.mention}. "
             f"Saldo: {COIN} **{fmt(new)}**" + (f"\n> {motivo}" if motivo else ""),
-            allowed_mentions=discord.AllowedMentions.none())
+            allowed_mentions=discord.AllowedMentions.none(), ephemeral=True)
 
     @dinero.command(name="añadir", description="Suma dinero a alguien")
     @app_commands.describe(cantidad="Cantidad (1500000, 1.5m, 300k…)", motivo="Opcional")
@@ -405,10 +405,31 @@ class Economy(commands.Cog):
         new = await self.add(interaction.guild_id, usuario.id, n, f"Recibido de {giver}"
                              + (f" · {motivo}" if motivo else ""), interaction.user.id)
         log.info("Dar: %s pasa %d de %s a %s (saldo %d)", interaction.user, n, src, usuario, new)
+        dm = await self.notify_received(usuario, n, new, "el bote del gremio" if bank else interaction.user.display_name,
+                                        motivo)
         await interaction.response.send_message(
             f"✅ {COIN} **{fmt(n)}** de {src_name} a {usuario.mention}. Saldo de {usuario.mention}: "
-            f"{COIN} **{fmt(new)}** · queda en {src_name}: {COIN} **{fmt(left)}**" + (f"\n> {motivo}" if motivo else ""),
-            allowed_mentions=discord.AllowedMentions.none())
+            f"{COIN} **{fmt(new)}** · queda en {src_name}: {COIN} **{fmt(left)}**" + (f"\n> {motivo}" if motivo else "")
+            + ("\n📩 Le he avisado por mensaje privado." if dm else "\n⚠️ No le pude avisar por privado (los tiene cerrados)."),
+            allowed_mentions=discord.AllowedMentions.none(), ephemeral=True)
+
+    async def notify_received(self, member: discord.Member, amount: int, new: int, giver: str,
+                              motivo: str | None) -> bool:
+        """MD a quien recibe dinero con /dinero dar. Devuelve si llegó."""
+        e = discord.Embed(title="💰 Has recibido dinero", color=GOLD, description=(
+            f"**{discord.utils.escape_markdown(giver)}** te ha dado {COIN} **{fmt(amount)}** en "
+            f"**{discord.utils.escape_markdown(member.guild.name)}**."))
+        if motivo:
+            e.add_field(name="Motivo", value=motivo[:1024], inline=False)
+        e.add_field(name="Tu saldo ahora", value=f"{COIN} **{fmt(new)}**", inline=False)
+        if config.BALANCE_CHANNEL_ID:
+            e.set_footer(text="Míralo cuando quieras en el canal #balance")
+        e.timestamp = discord.utils.utcnow()
+        try:
+            await member.send(embed=e)
+            return True
+        except discord.HTTPException:
+            return False
 
     @dinero.command(name="quitar", description="Resta dinero a alguien (p. ej. al pagarle en el juego)")
     @app_commands.describe(cantidad="Cantidad o «todo»", motivo="Opcional")
