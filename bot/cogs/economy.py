@@ -1,8 +1,8 @@
 """Economía propia (sustituye a UnbelievaBoat): saldo por persona, clasificación y ajustes del staff.
 
 - #balance (BALANCE_CHANNEL_ID) es un panel fijo: un mensaje con el bote del gremio y la clasificación, y botones
-  privados (mi saldo, clasificación completa, mis movimientos, web). Se repone solo si se borra y se actualiza
-  cada pocos minutos. El canal es de solo lectura.
+  privados (mi saldo, clasificación completa, mis movimientos, web). Se actualiza al momento cuando cambia un saldo
+  (y cada 3 min por si acaso); se repone solo si se borra. El canal es de solo lectura.
 - /bal [usuario] y /top → cualquiera, en cualquier canal, con respuesta privada. !bal y !lb ya no se usan: el bot
   contesta dónde está el panel.
 - /dinero … → solo el dueño del servidor.
@@ -106,6 +106,8 @@ class Economy(commands.Cog):
         self._seize_lock = asyncio.Lock()
         self._panel_lock = asyncio.Lock()
         self._panel_last: dict | None = None
+        self._panel_task: asyncio.Task | None = None
+        self._panel_dirty = False
         self.panel_view = BalancePanel(self)
         self.bot.add_view(self.panel_view)
         self.sweep_left.start()
@@ -187,7 +189,27 @@ class Economy(commands.Cog):
             (guild_id, user_id, delta, row["amount"], reason[:200], by_id, time.time()))
         if commit:
             await self.db.conn.commit()
+        self.panel_soon()
         return row["amount"]
+
+    def panel_soon(self, delay: float = 2) -> None:
+        """Actualiza el panel de #balance en cuanto cambia un saldo. Espera un poco para juntar los cambios seguidos
+        (un reparto mueve muchos saldos a la vez) y para que quien llamó con commit=False ya haya confirmado."""
+        if not config.BALANCE_CHANNEL_ID:
+            return
+        self._panel_dirty = True
+        if self._panel_task and not self._panel_task.done():
+            return  # ya hay una actualización en marcha: repetirá al acabar
+
+        async def run():
+            while self._panel_dirty:
+                self._panel_dirty = False
+                await asyncio.sleep(delay)
+                try:
+                    await self.sync_panel()
+                except Exception:
+                    log.exception("Fallo actualizando el panel de #balance")
+        self._panel_task = asyncio.create_task(run())
 
     async def top(self, guild_id: int, limit: int = 10) -> list[dict]:
         # el bot guarda el bote del gremio (descuentos de los splits): no compite en el ranking
@@ -266,7 +288,7 @@ class Economy(commands.Cog):
             "• **Donar**: en el anuncio del reparto puedes donar tu parte al bote del gremio.\n"
             "• **Reequips**: si mueres en una actividad, el gremio te lo puede reponer desde el bote.\n"
             "• Si te vas del servidor, tu saldo pasa al bote."))
-        e.set_footer(text="Se actualiza solo cada pocos minutos")
+        e.set_footer(text="Se actualiza al momento con cada movimiento")
         return e
 
     # ------------------------------------------------ panel fijo de #balance

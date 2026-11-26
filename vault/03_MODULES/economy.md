@@ -7,7 +7,7 @@ Saldos propios (sustituye a UnbelievaBoat, expulsado el 2026-11-05). La plata es
 - **El dueño** es una cuenta más («Tuyo» en `/dinero banco`).
 
 ## Panel de #balance (desde v1.3.0)
-#balance es de **solo lectura**: un mensaje fijado del bot (tabla `balance_panel`) con el bote del gremio, el dinero en saldos, el top 5 y cómo funciona. Se actualiza cada 3 min si cambia y se vuelve a publicar si lo borran. Botones persistentes (`bal:me`, `bal:top`, `bal:log`, `bal:web`) con respuesta **privada**: mi saldo, clasificación (top 25 + tu puesto), mis últimos 10 movimientos y la web en Movimientos (`go=money`).
+#balance es de **solo lectura**: un mensaje fijado del bot (tabla `balance_panel`) con el bote del gremio, el dinero en saldos, el top 5 y cómo funciona. Se actualiza **al momento** cuando cambia cualquier saldo (`Economy.add` → `panel_soon`, espera 2 s para juntar los cambios de un reparto), además de una revisión cada 3 min; se vuelve a publicar si lo borran. Botones persistentes (`bal:me`, `bal:top`, `bal:log`, `bal:web`) con respuesta **privada**: mi saldo, clasificación (top 25 + tu puesto), mis últimos 10 movimientos y la web en Movimientos (`go=money`).
 
 El 2026-11-26 se borraron los mensajes antiguos de #balance (268, desde el 10/07); copia en `data/snapshot-balance-2026-11-26.json` del portátil.
 
