@@ -14,7 +14,7 @@ En producción desde el 2026-11-05, en el portátil `omarchy-2` (192.168.1.150) 
 ## Mapa del vault
 - Proyecto: [[01_PROJECT/vision]] · [[01_PROJECT/historia]]
 - Arquitectura: [[02_ARCHITECTURE/overview]] · [[02_ARCHITECTURE/base-de-datos]] · [[02_ARCHITECTURE/web]] · [[02_ARCHITECTURE/servidor-discord]]
-- Módulos: [[03_MODULES/events]] · [[03_MODULES/split]] · [[03_MODULES/economy]] · [[03_MODULES/regear]] · [[03_MODULES/tickets]] · [[03_MODULES/links]] · [[03_MODULES/killfeed]] · [[03_MODULES/guildwatch]] · [[03_MODULES/activity]] · [[03_MODULES/backup]] · [[03_MODULES/menores]]
+- Módulos: [[03_MODULES/events]] · [[03_MODULES/split]] · [[03_MODULES/economy]] · [[03_MODULES/regear]] · [[03_MODULES/tickets]] · [[03_MODULES/links]] · [[03_MODULES/killfeed]] · [[03_MODULES/guildwatch]] · [[03_MODULES/activity]] · [[03_MODULES/tempvoice]] · [[03_MODULES/backup]] · [[03_MODULES/menores]]
 - Operación: [[04_OPERATIONS/despliegue]] · [[04_OPERATIONS/configuracion]] · [[04_OPERATIONS/recetas]] · [[04_OPERATIONS/comandos]]
 - Decisiones y reglas: [[05_DECISIONS/reglas-del-dueno]] · [[05_DECISIONS/decisiones]]
 - Tareas: [[06_TASKS/pendientes]]

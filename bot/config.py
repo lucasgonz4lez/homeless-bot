@@ -55,3 +55,7 @@ ACTIVITY_ROLE_IDS = [int(x) for x in os.getenv("ACTIVITY_ROLE_IDS", "14045427352
 GUILD_ROLE_IDS = [int(x) for x in os.getenv("GUILD_ROLE_IDS", "1404542735284965437")
                   .split(",") if x.strip()]
 ACTIVITY_BACKFILL_DAYS = int(os.getenv("ACTIVITY_BACKFILL_DAYS") or 60)  # mensajes que se cuentan del historial al instalarlo
+
+# --- canales de voz temporales (cogs/tempvoice.py) ---
+# Canal de voz de entrada: al unirse, el bot crea un canal para esa persona. 0 = desactivado
+TEMPVOICE_LOBBY_ID = int(os.getenv("TEMPVOICE_LOBBY_ID") or 1575598271630544926)  # ➕ Crear canal

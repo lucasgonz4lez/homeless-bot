@@ -27,5 +27,6 @@
 | `EVENT_VOICE_CATEGORY_ID` | 🔊 VOZ | Dónde se crean |
 | `ACTIVITY_CHANNEL_ID` / `ACTIVITY_ROLE_IDS` / `ACTIVITY_BACKFILL_DAYS` | 📊・actividad / 3 roles / 60 | Panel de actividad |
 | `GUILD_ROLE_IDS` | MIEMBRO | Roles que se quitan al irse del gremio |
+| `TEMPVOICE_LOBBY_ID` | ➕ Crear canal | Entrada de los canales temporales (0 = desactivado) |
 
 Configuración guardada en la base de datos (no en .env): tickets (`/tickets config|roles`), bienvenida, autoborrar, descuentos globales del split.

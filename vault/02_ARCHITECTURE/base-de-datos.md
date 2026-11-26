@@ -16,6 +16,7 @@ El esquema está **repartido**: `bot/db.py` tiene el base y cada cog añade el s
 | regears, regear_cache, market_prices | `cogs/regear.py` |
 | albion_guild_members | `cogs/guildwatch.py` |
 | activity_voice, activity_msgs, activity_seen, activity_state | `cogs/activity.py` |
+| temp_voice | `cogs/tempvoice.py` |
 
 ## Tablas clave
 ### events

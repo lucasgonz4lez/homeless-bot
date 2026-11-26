@@ -12,7 +12,7 @@ Discord  ⇄  discord.py (bot/main.py) ── cogs (bot/cogs/*.py)
 
 ## Arranque (`bot/main.py`)
 1. `Bot.setup_hook`: conecta la base de datos (`Database.connect` crea tablas y aplica migraciones de columnas).
-2. Carga las extensiones de `EXTENSIONS` en orden: general, tickets, welcome, autodelete, **events** (arranca la web), economy, split, backup, killfeed, links, regear, guildwatch, activity.
+2. Carga las extensiones de `EXTENSIONS` en orden: general, tickets, welcome, autodelete, **events** (arranca la web), economy, split, backup, killfeed, links, regear, guildwatch, activity, tempvoice.
 3. Sincroniza los slash commands **solo en el servidor** (`GUILD_ID`, aparecen al momento). Si falla la red, sigue con los ya registrados.
 4. `on_app_command_error` traduce errores a mensajes efímeros en español.
 
@@ -34,7 +34,7 @@ Discord  ⇄  discord.py (bot/main.py) ── cogs (bot/cogs/*.py)
 
 ## Patrones que se repiten
 - **Esquema por cog**: cada cog nuevo trae su `SCHEMA` y lo aplica en `cog_load` (no está todo en `db.py`).
-- **Botones persistentes** con `DynamicItem` y `custom_id` con datos: `ev:<id>:<acción>`, `ticket:open:<tipo>`, `link:open`, `web:open`, `split:donate:<sid>`. Sobreviven a reinicios.
+- **Botones persistentes** con `DynamicItem` y `custom_id` con datos: `ev:<id>:<acción>`, `ticket:open:<tipo>`, `link:open`, `web:open`, `split:donate:<sid>`, `tv:<acción>` (panel de voz temporal). Sobreviven a reinicios.
 - **Bucles** `tasks.loop`: events.tick (30 s), events.tidy_loop (5 min), killfeed.poll (2 min), guildwatch.watch (15 min), activity.beat (1 min) y panel (2 min), split.credit_due (1 min), economy.sweep_left (1 h), backup.daily (04:00 Madrid).
 - **Locks**: `Events.lock(eid)` por evento y `_tidy_lock` para #content; `Split._lock` para dinero.
 - **Comunicación entre cogs** con `bot.get_cog("Nombre")`: Economy.add (dinero), Tickets.log_event (logs de staff), Split, Events.

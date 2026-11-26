@@ -37,9 +37,10 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 
 **🎲 COSAS RANDOM** (solo MIEMBRO, salvo excepciones): 💬・chat-general (1447358784824545364, también contenido/cooldown) · 🤡・racistadas · 💭・frases-célebres (solo GM y cazapanchos)
 
-**🔊 VOZ** (1234953138583244812, aquí se crean los 🎯 de actividades):
+**🔊 VOZ** (1234953138583244812, aquí se crean los 🎯 de actividades y los canales temporales):
 | Canal | ID | Quién |
 |---|---|---|
+| ➕ Crear canal | 1575598271630544926 | MIEMBRO, contenido, cooldown; al entrar crea un canal temporal → [[03_MODULES/tempvoice]] |
 | 🔊 General | 1234953138583244814 | MIEMBRO, contenido, cooldown, Jockie |
 | 🔊 General 3 | 1533150467893235792 | ídem |
 | 🔊 General 4 | 1404546456882516139 | ídem |
