@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eventos · Los Vagabundos</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img id="guild-icon" alt="" hidden><span id="guild-name">Eventos</span></div>
+  <nav id="tabs" hidden>
+    <button data-tab="create" class="active">Crear evento</button>
+    <button data-tab="events">Próximos</button>
+    <button data-tab="board" id="tab-board">Tablón</button>
+    <button data-tab="templates" id="tab-templates" hidden>Plantillas</button>
+    <button data-tab="builds" id="tab-builds">Builds</button>
+    <button data-tab="splits" id="tab-splits" hidden>Splits</button>
+    <button data-tab="regear" id="tab-regear" hidden>Reequips</button>
+    <button data-tab="money" id="tab-money">Movimientos</button>
+    <button data-tab="kills">Kills</button>
+  </nav>
+  <div class="user" id="user" hidden><img id="avatar" alt=""><span id="username"></span><a href="/logout" title="Cerrar sesión">Salir</a></div>
+</header>
+
+<main>
+  <section id="login" class="panel center" hidden>
+    <h1>📅 Web de eventos</h1>
+    <p>Para entrar, escribe <code>/eventos</code> en el Discord y pulsa el botón del mensaje.<br>El enlace es personal y caduca en 15 minutos.</p>
+  </section>
+
+  <!-- ============ crear evento ============ -->
+  <section id="view-create" hidden>
+    <div id="tpl-picker">
+      <h2 id="tpl-picker-title" hidden>Plantillas</h2>
+      <input id="tpl-search" class="search" type="search" placeholder="🔎 Buscar plantilla…" autocomplete="off" hidden>
+      <div id="tpl-cards" class="menu"></div>
+      <p id="tpl-nomatch" class="muted" hidden>Ninguna plantilla coincide.</p>
+    </div>
+    <div id="event-form-wrap" class="split" hidden>
+      <form id="event-form" class="panel">
+        <div class="form-head">
+          <h2 id="event-form-title">Nuevo evento</h2>
+          <button type="button" class="ghost" id="event-back">← Volver</button>
+        </div>
+        <p class="muted" id="event-form-sub"></p>
+        <div class="row">
+          <label>Día<input type="date" name="date" required></label>
+          <label>Hora<input type="time" name="time" required></label>
+        </div>
+        <p class="muted small" id="tz-note"></p>
+        <div id="edit-text" hidden>
+          <label>Título<input name="title" maxlength="256"></label>
+          <label>Descripción<textarea name="description" rows="6" maxlength="3500"></textarea></label>
+        </div>
+        <fieldset id="slots-field">
+          <legend>Roles <span class="muted small">(cuántos de cada uno · 0 = sin límite · desmarca los que no van)</span></legend>
+          <div id="slots-box"></div>
+        </fieldset>
+        <fieldset id="signups-field" hidden>
+          <legend>Apuntados <span class="muted small">(apunta o quita a quien quieras · se aplica al momento)</span></legend>
+          <div id="su-list" class="su-list"></div>
+          <div class="su-add">
+            <input id="su-who" list="su-members" placeholder="Jugador (escribe para buscar)" autocomplete="off">
+            <datalist id="su-members"></datalist>
+            <select id="su-role"></select>
+            <select id="su-build" hidden></select>
+            <button type="button" class="primary" id="su-add">Apuntar</button>
+          </div>
+        </fieldset>
+        <fieldset id="channel-field">
+          <legend>Canal donde se publica</legend>
+          <div id="channel-box"></div>
+        </fieldset>
+        <p class="error" id="event-error" hidden></p>
+        <div class="actions"><button type="submit" class="primary" id="event-submit">Publicar en Discord</button></div>
+      </form>
+      <div class="preview-wrap">
+        <h3 class="muted">Vista previa</h3>
+        <div id="preview"></div>
+      </div>
+    </div>
+    <div id="event-done" class="panel center" hidden>
+      <h2>✅ Evento publicado</h2>
+      <p>Ya está en Discord con su aviso a @MIEMBRO y @contenido.</p>
+      <div class="actions center"><a class="button primary" id="event-link" target="_blank" rel="noopener">Ver en Discord</a>
+      <button class="ghost" id="event-again">Crear otro</button></div>
+    </div>
+  </section>
+
+  <!-- ============ próximos ============ -->
+  <section id="view-events" hidden>
+    <h2>Próximos eventos</h2>
+    <div id="event-list" class="list"></div>
+    <p id="events-empty" class="muted" hidden>No hay eventos próximos.</p>
+  </section>
+
+  <!-- ============ plantillas ============ -->
+  <section id="view-templates" hidden>
+    <div id="tpl-list-wrap">
+      <div id="ct-section" hidden>
+        <div class="form-head"><div><h2>Contenidos</h2><p class="muted small">Los tipos de contenido fijos. Cada uno con sus roles y las builds de cada rol. Las plantillas eligen uno.</p></div>
+          <button class="primary" id="ct-new">+ Nuevo contenido</button></div>
+        <div id="ct-list" class="list"></div>
+        <div style="height:24px"></div>
+      </div>
+      <div class="form-head"><h2>Plantillas</h2><button class="primary" id="tpl-new">+ Nueva plantilla</button></div>
+      <div id="tpl-list" class="list"></div>
+    </div>
+    <form id="ct-form" class="panel narrow" hidden>
+      <div class="form-head">
+        <h2 id="ct-form-title">Nuevo contenido</h2>
+        <button type="button" class="ghost" id="ct-back">← Volver</button>
+      </div>
+      <div class="ct-namerow"><button type="button" class="emoji-btn" id="ct-emoji" title="Elegir emoji"></button>
+        <label>Nombre<input name="name" maxlength="40" required placeholder="Grupales, Estática, Rastreos…"></label></div>
+      <fieldset>
+        <legend>Roles</legend>
+        <div id="ct-roles"></div>
+        <button type="button" class="ghost" id="ct-role-add">+ Añadir rol</button>
+      </fieldset>
+      <p class="muted small">Las builds de cada rol se ponen en la pestaña <strong>Builds</strong>.</p>
+      <p class="error" id="ct-error" hidden></p>
+      <div class="actions">
+        <button type="button" class="danger" id="ct-delete" hidden>Borrar</button>
+        <button type="submit" class="primary">Guardar contenido</button>
+      </div>
+    </form>
+    <div id="tpl-form-wrap" class="split" hidden>
+      <form id="tpl-form" class="panel">
+        <div class="form-head">
+          <h2 id="tpl-form-title">Nueva plantilla</h2>
+          <button type="button" class="ghost" id="tpl-back">← Volver</button>
+        </div>
+        <label>Contenido<select name="content" id="tpl-content" required></select></label>
+        <label>Nombre de la plantilla<input name="name" maxlength="60" required placeholder="AVA doble, ZvZ, Gank…"></label>
+        <label>Título del evento<input name="title" maxlength="256" required></label>
+        <label>Descripción por defecto<textarea name="description" rows="8" maxlength="3500"></textarea></label>
+        <div class="img-field">
+          <span class="lbl">Imagen del evento <span class="muted small">(opcional · PNG, JPG, WebP o GIF animado · máx. 8 MB)</span></span>
+          <input type="hidden" name="image_url">
+          <div class="img-drop" id="img-drop" tabindex="0">
+            <img id="img-prev" alt="" hidden>
+            <div id="img-empty" class="img-empty">🖼️<br>Arrastra aquí una imagen o GIF,<br>pégala con Ctrl+V o pulsa «Subir archivo»</div>
+            <div id="img-busy" class="img-busy" hidden>Subiendo…</div>
+          </div>
+          <div class="img-actions">
+            <button type="button" class="ghost" id="img-pick">📁 Subir archivo</button>
+            <button type="button" class="ghost" id="img-link">🔗 Usar enlace</button>
+            <button type="button" class="ghost" id="img-clear" hidden>✕ Quitar</button>
+            <input type="file" id="img-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          </div>
+          <div class="img-linkrow" id="img-linkrow" hidden>
+            <input id="img-url" type="url" maxlength="500" placeholder="https://…/imagen.gif">
+            <button type="button" class="primary" id="img-url-ok">Usar</button>
+          </div>
+          <p class="error" id="img-error" hidden></p>
+        </div>
+        <fieldset>
+          <legend>Roles <span class="muted small">(salen del contenido · plazas 0 = sin límite)</span></legend>
+          <p class="muted small" id="roles-empty">Elige primero el contenido.</p>
+          <div id="roles-box"></div>
+          <select id="role-add" class="role-add" hidden></select>
+        </fieldset>
+        <p class="error" id="tpl-error" hidden></p>
+        <div class="actions">
+          <button type="button" class="danger" id="tpl-delete" hidden>Borrar</button>
+          <button type="submit" class="primary">Guardar plantilla</button>
+        </div>
+      </form>
+      <div class="preview-wrap">
+        <h3 class="muted">Vista previa</h3>
+        <div id="tpl-preview"></div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ builds (dueño y Organizadores) ============ -->
+  <section id="view-builds" hidden>
+    <div id="b-list-wrap">
+      <div class="form-head"><div><h2>Builds</h2><p class="muted small" id="b-help"></p></div></div>
+      <div id="b-requests" class="panel b-requests" hidden></div>
+      <div id="b-contents" class="chips"></div>
+      <p class="muted" id="b-empty" hidden>Primero crea un contenido en Plantillas → Contenidos.</p>
+      <div id="b-roles"></div>
+    </div>
+    <div id="b-editor" hidden>
+      <div class="form-head">
+        <div><h2 id="be-title">Nueva build</h2><p class="muted small" id="be-sub"></p></div>
+        <button type="button" class="ghost" id="be-back">← Volver</button>
+      </div>
+      <div class="be-grid">
+        <div class="panel">
+          <label>Nombre de la build<input id="be-name" maxlength="80" placeholder="Gran arcano, Maza 1H…"></label>
+          <div class="gear" id="be-gear"></div>
+          <p class="muted small center gear-hint">Pulsa un hueco para elegir el objeto.</p>
+          <label>Notas (opcional)<textarea id="be-notes" rows="3" maxlength="500" placeholder="Swaps, consumibles alternativos, cómo jugarla…"></textarea></label>
+        </div>
+        <div class="panel">
+          <h3>Habilidades</h3>
+          <div id="be-spells"></div>
+        </div>
+      </div>
+      <p class="error" id="be-error" hidden></p>
+      <div class="actions">
+        <button type="button" class="danger" id="be-delete" hidden>Borrar build</button>
+        <button type="button" class="primary" id="be-save">Guardar build</button>
+      </div>
+    </div>
+    <div id="dup-pop" class="item-pop" hidden>
+      <div class="item-pop-box panel dup-box">
+        <div class="form-head"><h3 id="dup-title">Duplicar</h3><button type="button" class="ghost" id="dup-close">✕</button></div>
+        <label>Contenido<select id="dup-content"></select></label>
+        <label>Rol<select id="dup-role"></select></label>
+        <p class="muted small">Se abre la copia para que la revises antes de guardarla.</p>
+        <p class="error" id="dup-error" hidden></p>
+        <div class="actions"><button type="button" class="primary" id="dup-ok">Duplicar</button></div>
+      </div>
+    </div>
+    <div id="item-pop" class="item-pop" hidden>
+      <div class="item-pop-box panel">
+        <div class="form-head"><h3 id="ip-title">Elegir objeto</h3><button type="button" class="ghost" id="ip-close">✕</button></div>
+        <input id="ip-search" type="search" placeholder="🔎 Buscar…" autocomplete="off">
+        <div id="ip-list" class="ip-list"></div>
+        <div class="actions"><button type="button" class="ghost" id="ip-clear">Dejar vacío</button></div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ splits (solo el dueño) ============ -->
+  <section id="view-board" hidden>
+    <div class="form-head">
+      <div><h2>Tablón del gremio</h2><p class="muted small" id="bd-sub">Lo que ha conseguido el gremio en las actividades.</p></div>
+      <div class="seg" id="bd-period">
+        <button type="button" data-days="7">7 días</button>
+        <button type="button" data-days="30" class="active">30 días</button>
+        <button type="button" data-days="0">Todo</button>
+      </div>
+    </div>
+    <div id="bd-tiles" class="tiles"></div>
+    <div class="panel kpanel">
+      <div class="chart-head"><h3 id="bd-series-title">Dinero conseguido por día</h3></div>
+      <div id="bd-series" class="bars"></div>
+    </div>
+    <div class="kgrid">
+      <div class="panel"><h3>Más activos</h3><p class="muted small">Actividades a las que fue y lo que cobró en los repartos.</p><div class="tablewrap"><table class="ktable" id="bd-players"></table></div></div>
+      <div>
+        <div class="panel"><h3>Últimos repartos</h3><div id="bd-recent" class="list"></div></div>
+        <div class="panel"><h3>Actividades por contenido</h3><div id="bd-contents" class="list"></div></div>
+        <div class="panel"><h3>🎁 Donaciones al gremio</h3><div id="bd-donors" class="list"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-kills" hidden>
+    <div class="form-head">
+      <div><h2>Kills del gremio</h2><p class="muted small" id="k-sub"></p></div>
+      <div class="seg" id="k-period">
+        <button type="button" data-days="7" class="active">7 días</button>
+        <button type="button" data-days="30">30 días</button>
+        <button type="button" data-days="0">Todo</button>
+      </div>
+    </div>
+    <div id="k-tiles" class="tiles"></div>
+    <div class="panel kpanel">
+      <div class="chart-head"><h3 id="k-series-title">Por día</h3>
+        <div class="legend"><span><i class="sw kill"></i>Kills</span><span><i class="sw death"></i>Muertes</span></div></div>
+      <div id="k-series" class="bars"></div>
+    </div>
+    <div class="kgrid">
+      <div class="panel"><h3>Jugadores</h3><div class="tablewrap"><table class="ktable" id="k-players"></table></div></div>
+      <div class="panel"><h3>Armas</h3><p class="muted small">El arma del miembro del gremio en cada kill o muerte.</p><div id="k-weapons" class="list"></div></div>
+    </div>
+    <div class="panel kpanel">
+      <div class="chart-head"><h3>Por hora (hora de España)</h3>
+        <div class="legend"><span><i class="sw kill"></i>Kills</span><span><i class="sw death"></i>Muertes</span></div></div>
+      <div id="k-hours" class="bars hours"></div>
+    </div>
+    <div class="kgrid three">
+      <div class="panel"><h3>Gremios a los que matamos</h3><div id="k-gk" class="list"></div></div>
+      <div class="panel"><h3>Gremios que nos matan</h3><div id="k-gd" class="list"></div></div>
+      <div class="panel"><h3>Quién más nos mata</h3><div id="k-killers" class="list"></div></div>
+    </div>
+    <div class="kgrid">
+      <div class="panel"><h3>Kills con más fama</h3><div id="k-topk" class="list"></div></div>
+      <div class="panel"><h3>Muertes más caras</h3><div id="k-topd" class="list"></div></div>
+    </div>
+    <p class="muted small" id="k-note"></p>
+  </section>
+
+  <section id="view-regear" hidden>
+    <div class="form-head"><div><h2>Reequips</h2><p class="muted small" id="rg-help"></p></div>
+      <div class="rg-bank"><span class="muted small">Bote del gremio</span><b id="rg-bank">—</b></div></div>
+    <div class="panel">
+      <h2>Pendientes</h2>
+      <div id="rg-pending" class="list"></div>
+    </div>
+    <div class="panel">
+      <h2>Historial</h2>
+      <div id="rg-history" class="list"></div>
+    </div>
+  </section>
+
+  <section id="view-money" hidden>
+    <div class="form-head"><div><h2>📜 Movimientos de dinero</h2>
+      <p class="muted small">Todo lo que ha entrado o salido de los saldos: repartos, bote del gremio, donaciones, reequips, pagos y ajustes a mano.</p></div></div>
+    <form id="mv-filter" class="mv-filter">
+      <select id="mv-kind"><option value="">Todos los tipos</option></select>
+      <input id="mv-q" type="search" placeholder="Jugador (nombre o ID de Discord)">
+      <button type="submit">Filtrar</button>
+    </form>
+    <div class="panel mv-panel"><div class="tablewrap"><table class="ktable mv-table">
+      <thead><tr><th>Fecha</th><th>Movimiento</th><th>Jugador</th><th class="num">Silver</th><th>Hecho por</th></tr></thead>
+      <tbody id="mv-rows"></tbody></table></div>
+      <p class="muted small" id="mv-count"></p>
+      <button type="button" class="ghost" id="mv-more" hidden>Cargar más</button>
+    </div>
+  </section>
+
+  <section id="view-splits" hidden>
+    <div class="split">
+      <div>
+        <div class="panel">
+          <h2>Pendientes de repartir</h2>
+          <p class="muted small">Eventos terminados en los últimos 30 días. Ábrelos desde aquí o con <code>/split</code> en Discord. Si un evento no se llegó a hacer, pulsa «No se hizo» (no cuenta la asistencia). Si se hizo pero no hay nada que repartir, pulsa «Sin split» (la asistencia sí cuenta). Las dos se pueden recuperar.</p>
+          <div id="pend-list" class="list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>Descuentos</h2>
+          <p class="muted small">Salen marcados en cada reparto (se pueden desmarcar ahí). Los de bolsas e items van sobre su parte; los de total, sobre lo que queda. Después van los costes extra de cada reparto.</p>
+          <div id="disc-box"></div>
+          <div class="actions">
+            <button type="button" class="ghost" id="disc-add">+ Añadir descuento</button>
+            <button type="button" class="primary" id="disc-save">Guardar descuentos</button>
+          </div>
+          <p class="error" id="disc-error" hidden></p>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2>Registro de repartos</h2>
+          <p class="muted small">Todos los repartos. Al pagar uno, queda ⏳ pendiente 24 h antes de sumarse a los saldos: mientras tanto puedes revisarlo, «Cancelar» (no toca saldos) o «Abonar ya». Una vez abonado, «Deshacer» resta a cada uno lo que cobró (puede quedar en negativo si ya lo gastó), el reparto queda marcado como deshecho y el evento se puede volver a repartir.</p>
+          <div id="hist-list" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ============ página de un reparto (/split) ============ -->
+  <section id="view-splitpage" hidden>
+    <div class="form-head">
+      <div><h2 id="sp-title">Reparto</h2><p class="muted small" id="sp-sub"></p></div>
+    </div>
+    <div id="sp-closed" class="panel center" hidden></div>
+    <div id="sp-body" class="split" hidden>
+      <p id="sp-prefill" class="prefill-note" hidden></p>
+      <div class="panel">
+        <h3>1 · Botín</h3>
+        <div class="row">
+          <label>👜 Bolsas<input id="sp-bags" placeholder="3m, 800k…" autocomplete="off" inputmode="decimal"></label>
+          <label>🎒 Items<input id="sp-items" placeholder="1.5m, 0…" autocomplete="off" inputmode="decimal"></label>
+        </div>
+        <label>🛒 ¿Quién compra el loot?<select id="sp-buyer"></select></label>
+        <p class="muted small" style="margin:-8px 0 14px">Si lo compra el gremio, lo descontado va al bote del gremio (saldo del bot). Si lo compra una persona, el descuento es solo una rebaja y no va a nadie.</p>
+        <h3>2 · Descuentos</h3>
+        <div id="sp-disc" class="checks"></div>
+        <h3>3 · Costes extra <span class="muted small">(opcional)</span></h3>
+        <h4>Coste adicional</h4>
+        <p class="muted small" style="margin:0 0 8px">Se aparta del neto la cantidad × las veces y lo cobra quien elijas. Ej.: coste del mapa 300k × 3 mapas. Con cantidad 0 no cuenta.</p>
+        <div class="extra-head fixed"><span>Nombre</span><span>Cantidad (dinero)</span><span>Cantidad (n veces)</span><span>Quién lo cobra</span></div>
+        <div id="sp-extras"></div>
+        <button type="button" class="ghost" id="sp-extra-add">+ Añadir coste adicional</button>
+        <h4>% extra</h4>
+        <p class="muted small" style="margin:0 0 8px">Esa persona cobra su parte más ese %. Sale del mismo bote: los demás cobran un poco menos. Ej.: caller +10 %.</p>
+        <div class="extra-head bonus"><span>Persona</span><span>% extra</span></div>
+        <div id="sp-bonus"></div>
+        <button type="button" class="ghost" id="sp-bonus-add">+ Añadir % extra</button>
+        <h3>4 · Jugadores <span class="muted small" id="sp-count"></span></h3>
+        <p class="muted small" style="margin:0 0 8px">Desmarca a quien no cuenta. Si alguien fue sin apuntarse, añádelo abajo.</p>
+        <div id="sp-players" class="checks"></div>
+        <div class="add-player"><select id="sp-add-who"></select><button type="button" class="ghost" id="sp-add">+ Añadir jugador</button></div>
+      </div>
+      <div>
+        <div class="panel sticky">
+          <h3>Así se reparte</h3>
+          <p class="error" id="sp-error" hidden></p>
+          <div id="sp-result"><p class="muted">Pon la plata de las bolsas y/o los items.</p></div>
+          <div class="actions"><button type="button" class="primary" id="sp-pay" disabled>✅ Confirmar y pagar</button></div>
+          <p class="muted small">Al pagar se anuncia en <span id="sp-where">#splits</span> mencionando a cada uno, y se suma a su saldo (/bal) a las 24 h; si compra el gremio, lo descontado va al saldo del bot. Hasta entonces puedes cancelarlo en Splits → Registro y volver aquí a modificarlo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="emoji-pop" class="emoji-pop" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

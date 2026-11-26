@@ -1,0 +1,369 @@
+"""Economía propia (sustituye a UnbelievaBoat): saldo por persona, clasificación y ajustes del staff.
+
+- /bal [usuario] (o !bal) y /top (o !lb) → cualquiera, solo en #balance (BALANCE_CHANNEL_ID).
+- /dinero añadir|quitar|fijar → staff (Gestionar servidor o rol Organizador).
+- Cada cambio queda en money_log (quién, cuánto, por qué, saldo resultante).
+- El /split ingresa aquí con Economy.add().
+- Quien sale del servidor (o es expulsado) pierde el saldo: pasa al bote del gremio (el saldo del bot). Además se
+  repasa cada hora, por si le llega dinero después de irse (un split pendiente) o el bot estaba apagado.
+"""
+import asyncio
+import logging
+import time
+
+import discord
+from discord import app_commands
+from discord.ext import commands, tasks
+
+from bot import config
+
+log = logging.getLogger("bot.economy")
+COIN = "🪙"
+GOLD = 0xF1C40F
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS balances (
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    amount   INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (guild_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS money_log (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    guild_id INTEGER NOT NULL,
+    user_id  INTEGER NOT NULL,
+    delta    INTEGER NOT NULL,
+    balance  INTEGER NOT NULL,      -- saldo después del cambio
+    reason   TEXT    NOT NULL,
+    by_id    INTEGER,               -- quién lo hizo (NULL = el bot)
+    at       REAL    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_money_log_user ON money_log (guild_id, user_id);
+"""
+
+
+def fmt(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def is_staff(member: discord.Member) -> bool:
+    return member.guild_permissions.manage_guild or bool(
+        config.EVENTS_ROLE_ID and member.get_role(config.EVENTS_ROLE_ID))
+
+
+class Economy(commands.Cog):
+    # solo el dueño del servidor; oculto al resto (además se comprueba al usarlo)
+    dinero = app_commands.Group(name="dinero", description="Ajustar saldos (solo el dueño)", guild_only=True,
+                                default_permissions=discord.Permissions(administrator=True))
+
+    def __init__(self, bot):
+        self.bot = bot
+        self.db = bot.db
+
+    async def cog_load(self):
+        await self.db.conn.executescript(SCHEMA)
+        await self.db.conn.commit()
+        self._seize_lock = asyncio.Lock()
+        self.sweep_left.start()
+
+    async def cog_unload(self):
+        self.sweep_left.cancel()
+
+    # ------------------------------------------------ quien se va del servidor deja su saldo en el bote
+
+    async def seize(self, guild: discord.Guild, user_id: int, name: str) -> int:
+        """Pasa el saldo (si es positivo) de alguien que ya no está al bote del gremio. Devuelve cuánto."""
+        if user_id == self.bot.user.id:
+            return 0
+        async with self._seize_lock:
+            amount = await self.balance(guild.id, user_id)
+            if amount <= 0:
+                return 0
+            await self.add(guild.id, user_id, -amount, "Salió del servidor: su saldo pasa al gremio", None, commit=False)
+            await self.add(guild.id, self.bot.user.id, amount, f"Saldo de {name} (salió del servidor)"[:200], None,
+                           commit=False)
+            await self.db.conn.commit()
+        log.info("%s (%s) salió del servidor: %s pasan al bote del gremio", name, user_id, amount)
+        tickets = self.bot.get_cog("Tickets")
+        if tickets:
+            e = discord.Embed(title="🏦 Saldo al bote del gremio", color=GOLD,
+                              description=f"**{discord.utils.escape_markdown(name)}** (<@{user_id}>) ya no está en el "
+                                          f"servidor: sus **{fmt(amount)}** {COIN} pasan al bote del gremio.")
+            try:
+                await tickets.log_event(guild, e)
+            except discord.HTTPException:
+                pass
+        return amount
+
+    @commands.Cog.listener()
+    async def on_member_remove(self, member: discord.Member):
+        if not member.bot:
+            await self.seize(member.guild, member.id, member.display_name)
+
+    @tasks.loop(hours=1)
+    async def sweep_left(self):
+        for guild in self.bot.guilds:
+            for row in await self.db._all("SELECT user_id FROM balances WHERE guild_id = ? AND amount > 0", (guild.id,)):
+                uid = row["user_id"]
+                if uid == self.bot.user.id or guild.get_member(uid):
+                    continue
+                try:  # confirmarlo con Discord: la lista en memoria puede estar incompleta
+                    await guild.fetch_member(uid)
+                    continue
+                except discord.NotFound:
+                    pass
+                except discord.HTTPException:
+                    continue
+                last = await self.db._one("SELECT name FROM event_signups WHERE user_id = ? ORDER BY signed_at DESC LIMIT 1",
+                                          (uid,))
+                await self.seize(guild, uid, last["name"] if last else str(uid))
+
+    @sweep_left.before_loop
+    async def before_sweep(self):
+        await self.bot.wait_until_ready()
+
+    # ------------------------------------------------ API para otros cogs (/split)
+
+    async def balance(self, guild_id: int, user_id: int) -> int:
+        row = await self.db._one("SELECT amount FROM balances WHERE guild_id = ? AND user_id = ?", (guild_id, user_id))
+        return row["amount"] if row else 0
+
+    async def add(self, guild_id: int, user_id: int, delta: int, reason: str, by_id: int | None = None,
+                  commit: bool = True) -> int:
+        """Suma delta (puede ser negativo) y lo apunta en el historial. Devuelve el saldo nuevo."""
+        row = await self.db._one(
+            "INSERT INTO balances (guild_id, user_id, amount) VALUES (?, ?, ?) "
+            "ON CONFLICT(guild_id, user_id) DO UPDATE SET amount = amount + excluded.amount RETURNING amount",
+            (guild_id, user_id, delta))
+        await self.db.conn.execute(
+            "INSERT INTO money_log (guild_id, user_id, delta, balance, reason, by_id, at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (guild_id, user_id, delta, row["amount"], reason[:200], by_id, time.time()))
+        if commit:
+            await self.db.conn.commit()
+        return row["amount"]
+
+    async def top(self, guild_id: int, limit: int = 10) -> list[dict]:
+        # el bot guarda el bote del gremio (descuentos de los splits): no compite en el ranking
+        return await self.db._all("SELECT user_id, amount FROM balances WHERE guild_id = ? AND amount != 0 AND user_id != ? "
+                                  "ORDER BY amount DESC LIMIT ?", (guild_id, self.bot.user.id, limit))
+
+    async def rank(self, guild_id: int, user_id: int) -> int | None:
+        amount = await self.balance(guild_id, user_id)
+        if not amount:
+            return None
+        if user_id == self.bot.user.id:
+            return None
+        row = await self.db._one("SELECT COUNT(*) + 1 AS r FROM balances WHERE guild_id = ? AND amount > ? AND user_id != ?",
+                                 (guild_id, amount, self.bot.user.id))
+        return row["r"]
+
+    # ------------------------------------------------ vistas
+
+    async def balance_embed(self, member: discord.abc.User, guild_id: int) -> discord.Embed:
+        amount = await self.balance(guild_id, member.id)
+        rank = await self.rank(guild_id, member.id)
+        e = discord.Embed(color=GOLD, description=f"{COIN} **{fmt(amount)}**")
+        e.set_author(name=getattr(member, "display_name", member.name), icon_url=member.display_avatar.url)
+        if rank:
+            e.set_footer(text=f"Puesto #{rank} en la clasificación")
+        return e
+
+    async def top_embed(self, guild: discord.Guild) -> discord.Embed:
+        rows = await self.top(guild.id)
+        lines = []
+        for i, r in enumerate(rows, 1):
+            m = guild.get_member(r["user_id"])
+            name = discord.utils.escape_markdown(m.display_name) if m else f"<@{r['user_id']}>"
+            lines.append(f"**{i}.** {name} · {COIN} {fmt(r['amount'])}")
+        return discord.Embed(title=f"🏆 Clasificación · {guild.name}", color=GOLD,
+                             description="\n".join(lines) or "Todavía nadie tiene saldo.")
+
+    # ------------------------------------------------ comandos para todos
+
+    @app_commands.command(name="bal", description="Muestra tu saldo (o el de otra persona)")
+    @app_commands.describe(usuario="De quién (por defecto, tú)")
+    @app_commands.guild_only()
+    async def bal(self, interaction: discord.Interaction, usuario: discord.Member | None = None):
+        if config.BALANCE_CHANNEL_ID and interaction.channel_id != config.BALANCE_CHANNEL_ID:
+            await interaction.response.send_message(f"Usa /bal en <#{config.BALANCE_CHANNEL_ID}>.", ephemeral=True)
+            return
+        await interaction.response.send_message(
+            embed=await self.balance_embed(usuario or interaction.user, interaction.guild_id))
+
+    @app_commands.command(name="top", description="Clasificación de saldos del servidor")
+    @app_commands.guild_only()
+    async def top_cmd(self, interaction: discord.Interaction):
+        if config.BALANCE_CHANNEL_ID and interaction.channel_id != config.BALANCE_CHANNEL_ID:
+            await interaction.response.send_message(f"Usa /top en <#{config.BALANCE_CHANNEL_ID}>.", ephemeral=True)
+            return
+        await interaction.response.send_message(embed=await self.top_embed(interaction.guild))
+
+    @commands.Cog.listener()
+    async def on_message(self, message: discord.Message):
+        """Los de siempre: !bal [@alguien], !balance, !lb, !leaderboard."""
+        if message.author.bot or not message.guild:
+            return
+        parts = message.content.strip().split()
+        if not parts:
+            return
+        cmd = parts[0].lower()
+        if cmd in ("!bal", "!balance"):
+            if config.BALANCE_CHANNEL_ID and message.channel.id != config.BALANCE_CHANNEL_ID:
+                await message.reply(f"Usa !bal en <#{config.BALANCE_CHANNEL_ID}>.", mention_author=False,
+                                    delete_after=8)
+                return
+            target = message.mentions[0] if message.mentions else message.author
+            await message.reply(embed=await self.balance_embed(target, message.guild.id), mention_author=False)
+        elif cmd in ("!lb", "!leaderboard", "!top"):
+            if config.BALANCE_CHANNEL_ID and message.channel.id != config.BALANCE_CHANNEL_ID:
+                await message.reply(f"Usa {cmd} en <#{config.BALANCE_CHANNEL_ID}>.", mention_author=False,
+                                    delete_after=8)
+                return
+            await message.reply(embed=await self.top_embed(message.guild), mention_author=False)
+
+    # ------------------------------------------------ staff
+
+    async def _staff_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != interaction.guild.owner_id:
+            await interaction.response.send_message("Los saldos solo los toca el dueño del servidor.", ephemeral=True)
+            return False
+        return True
+
+    async def _adjust(self, interaction: discord.Interaction, usuario: discord.Member, delta: int, motivo: str | None,
+                      verb: str):
+        new = await self.add(interaction.guild_id, usuario.id, delta, motivo or verb, interaction.user.id)
+        log.info("%s: %s %+d a %s (saldo %d)", verb, interaction.user, delta, usuario, new)
+        await interaction.response.send_message(
+            f"✅ {verb}: {COIN} **{fmt(abs(delta))}** {'a' if delta >= 0 else 'de'} {usuario.mention}. "
+            f"Saldo: {COIN} **{fmt(new)}**" + (f"\n> {motivo}" if motivo else ""),
+            allowed_mentions=discord.AllowedMentions.none())
+
+    @dinero.command(name="añadir", description="Suma dinero a alguien")
+    @app_commands.describe(cantidad="Cantidad (1500000, 1.5m, 300k…)", motivo="Opcional")
+    async def add_cmd(self, interaction: discord.Interaction, usuario: discord.Member, cantidad: str,
+                      motivo: str | None = None):
+        if not await self._staff_check(interaction):
+            return
+        from bot.cogs.split import parse_amount
+        n = parse_amount(cantidad)
+        if not n:
+            await interaction.response.send_message("Cantidad no válida. Ej.: `1500000`, `1.5m`, `300k`.",
+                                                    ephemeral=True)
+            return
+        await self._adjust(interaction, usuario, n, motivo, "Añadido")
+
+    @dinero.command(name="dar", description="Pasa dinero de tu saldo (o del bote del gremio) a otra persona")
+    @app_commands.describe(usuario="A quién se lo das", cantidad="Cantidad (1500000, 1.5m, 300k…) o «todo»",
+                           desde="De dónde sale (por defecto, tu saldo)", motivo="Opcional")
+    @app_commands.choices(desde=[app_commands.Choice(name="Mi saldo", value="yo"),
+                                 app_commands.Choice(name="Bote del gremio", value="bote")])
+    async def give_cmd(self, interaction: discord.Interaction, usuario: discord.Member, cantidad: str,
+                       desde: app_commands.Choice[str] | None = None, motivo: str | None = None):
+        if not await self._staff_check(interaction):
+            return
+        from bot.cogs.split import parse_amount
+        bank = bool(desde and desde.value == "bote")
+        src = self.bot.user.id if bank else interaction.user.id
+        src_name = "el bote del gremio" if bank else "tu saldo"
+        if src == usuario.id:
+            await interaction.response.send_message("El origen y el destino son la misma cuenta.", ephemeral=True)
+            return
+        have = await self.balance(interaction.guild_id, src)
+        n = have if cantidad.strip().lower() in ("todo", "all") else parse_amount(cantidad)
+        if not n or n <= 0:
+            await interaction.response.send_message("Cantidad no válida. Ej.: `1500000`, `1.5m`, `300k` o `todo`.",
+                                                    ephemeral=True)
+            return
+        if n > have:
+            await interaction.response.send_message(
+                f"En {src_name} solo hay {COIN} **{fmt(have)}**.", ephemeral=True)
+            return
+        giver = "Bote del gremio" if bank else interaction.user.display_name
+        left = await self.add(interaction.guild_id, src, -n, f"Dado a {usuario.display_name}"
+                              + (f" · {motivo}" if motivo else ""), interaction.user.id, commit=False)
+        new = await self.add(interaction.guild_id, usuario.id, n, f"Recibido de {giver}"
+                             + (f" · {motivo}" if motivo else ""), interaction.user.id)
+        log.info("Dar: %s pasa %d de %s a %s (saldo %d)", interaction.user, n, src, usuario, new)
+        await interaction.response.send_message(
+            f"✅ {COIN} **{fmt(n)}** de {src_name} a {usuario.mention}. Saldo de {usuario.mention}: "
+            f"{COIN} **{fmt(new)}** · queda en {src_name}: {COIN} **{fmt(left)}**" + (f"\n> {motivo}" if motivo else ""),
+            allowed_mentions=discord.AllowedMentions.none())
+
+    @dinero.command(name="quitar", description="Resta dinero a alguien (p. ej. al pagarle en el juego)")
+    @app_commands.describe(cantidad="Cantidad o «todo»", motivo="Opcional")
+    async def remove_cmd(self, interaction: discord.Interaction, usuario: discord.Member, cantidad: str,
+                         motivo: str | None = None):
+        if not await self._staff_check(interaction):
+            return
+        from bot.cogs.split import parse_amount
+        n = await self.balance(interaction.guild_id, usuario.id) if cantidad.strip().lower() in ("todo", "all") \
+            else parse_amount(cantidad)
+        if not n:
+            await interaction.response.send_message("Cantidad no válida (o el saldo ya es 0).", ephemeral=True)
+            return
+        await self._adjust(interaction, usuario, -n, motivo, "Quitado")
+
+    @dinero.command(name="reclamar", description="Pone el saldo de alguien a 0 (le has pagado todo) y dice cuánto era")
+    @app_commands.describe(motivo="Opcional")
+    async def claim_cmd(self, interaction: discord.Interaction, usuario: discord.Member, motivo: str | None = None):
+        if not await self._staff_check(interaction):
+            return
+        n = await self.balance(interaction.guild_id, usuario.id)
+        if not n:
+            await interaction.response.send_message(f"{usuario.mention} ya tiene el saldo a 0.", ephemeral=True,
+                                                    allowed_mentions=discord.AllowedMentions.none())
+            return
+        await self._adjust(interaction, usuario, -n, motivo, "Reclamado")
+
+    @dinero.command(name="fijar", description="Pone el saldo de alguien en una cantidad exacta")
+    @app_commands.describe(cantidad="Saldo final", motivo="Opcional")
+    async def set_cmd(self, interaction: discord.Interaction, usuario: discord.Member, cantidad: str,
+                      motivo: str | None = None):
+        if not await self._staff_check(interaction):
+            return
+        from bot.cogs.split import parse_amount
+        n = 0 if cantidad.strip() == "0" else parse_amount(cantidad)
+        if n is None:
+            await interaction.response.send_message("Cantidad no válida.", ephemeral=True)
+            return
+        delta = n - await self.balance(interaction.guild_id, usuario.id)
+        await self._adjust(interaction, usuario, delta, motivo, "Saldo fijado")
+
+    @dinero.command(name="historial", description="Últimos movimientos de alguien")
+    async def history_cmd(self, interaction: discord.Interaction, usuario: discord.Member):
+        if not await self._staff_check(interaction):
+            return
+        rows = await self.db._all("SELECT * FROM money_log WHERE guild_id = ? AND user_id = ? ORDER BY id DESC LIMIT 15",
+                                  (interaction.guild_id, usuario.id))
+        lines = [f"<t:{int(r['at'])}:d> {'+' if r['delta'] >= 0 else '−'}{fmt(abs(r['delta']))} → {fmt(r['balance'])}"
+                 f" · {r['reason']}" for r in rows]
+        e = discord.Embed(title=f"Movimientos de {usuario.display_name}", color=GOLD,
+                          description="\n".join(lines)[:4000] or "Sin movimientos.")
+        await interaction.response.send_message(embed=e, ephemeral=True)
+
+
+    @dinero.command(name="banco", description="Banco: todo el dinero, separado en el tuyo, el de la comunidad y lo que debes")
+    async def bank_cmd(self, interaction: discord.Interaction):
+        if not await self._staff_check(interaction):
+            return
+        guild = interaction.guild
+        rows = await self.db._all("SELECT user_id, amount FROM balances WHERE guild_id = ? AND amount != 0 "
+                                  "ORDER BY amount DESC", (guild.id,))
+        mine = sum(r["amount"] for r in rows if r["user_id"] == guild.owner_id)
+        community = sum(r["amount"] for r in rows if r["user_id"] == self.bot.user.id)
+        people = [r for r in rows if r["user_id"] not in (guild.owner_id, self.bot.user.id)]
+        owed = sum(r["amount"] for r in people)
+        e = discord.Embed(title="🏦 Banco", color=GOLD,
+                          description=f"Total en saldos: {COIN} **{fmt(mine + community + owed)}**")
+        e.add_field(name="👑 Tuyo", value=f"{COIN} **{fmt(mine)}**", inline=True)
+        e.add_field(name="🏛️ Comunidad", value=f"{COIN} **{fmt(community)}**\n-# descuentos de los splits", inline=True)
+        e.add_field(name="🤝 Debes a la gente", value=f"{COIN} **{fmt(owed)}**\n-# {len(people)} personas", inline=True)
+        if people:
+            lines = [f"<@{r['user_id']}> {COIN} {fmt(r['amount'])}" for r in people[:25]]
+            if len(people) > 25:
+                lines.append(f"… y {len(people) - 25} más")
+            e.add_field(name="A quién", value="\n".join(lines)[:1024], inline=False)
+        await interaction.response.send_message(embed=e, ephemeral=True)
+
+async def setup(bot):
+    await bot.add_cog(Economy(bot))
