@@ -24,4 +24,4 @@ Middleware `ratelimit` en `web.py`, por IP real (`CF-Connecting-IP`): `/login` 2
 `/seguridad estado` (configuración, modo raid, ajustes del servidor) · `/seguridad raid activar|desactivar`. Oculto salvo administradores; solo dueño o administradores.
 
 ## Límites
-Un bot no puede parar un DDoS contra Discord (eso lo hace Discord). Ajustes del servidor recomendados (no aplicados): verificación **Media**, **2FA obligatorio para moderar** y reglas de **AutoMod** de Discord.
+Un bot no puede parar un DDoS contra Discord (eso lo hace Discord). Verificación del servidor en **Media** desde el 2026-11-26 (antes Baja; el modo raid la sube a Alta y vuelve a Media). Recomendados sin aplicar: **2FA obligatorio para moderar** (solo lo puede activar el dueño) y reglas de **AutoMod** de Discord.

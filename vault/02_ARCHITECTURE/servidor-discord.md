@@ -52,6 +52,9 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 
 **🎫 TICKETS** (1567135875022717024): 📋・ticket-logs (1567135876902035568, logs de tickets y avisos de guildwatch) + un canal por ticket abierto.
 
+## Ajustes del servidor
+Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de contenido explícito: todos.
+
 ## Reglas de visibilidad
 - Sin rol: solo #postulación, #bienvenidas, 🎙️ Reclutamiento y 🌍 Público.
 - contenido y cooldown: lo mismo entre ellos; menos que MIEMBRO (no ven 🎲 salvo chat-general).
