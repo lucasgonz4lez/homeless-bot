@@ -42,8 +42,8 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 |---|---|---|
 | ➕ Crear canal | 1575598271630544926 | MIEMBRO, contenido, cooldown; al entrar crea un canal temporal → [[03_MODULES/tempvoice]] |
 | 🔊 General | 1234953138583244814 | MIEMBRO, contenido, cooldown, Jockie |
-| 🔊 General 3 | 1533150467893235792 | ídem |
-| 🔊 General 4 | 1404546456882516139 | ídem |
+| 🔊 General 2 | 1533150467893235792 | ídem |
+| 🔊 General 3 | 1404546456882516139 | ídem |
 | 🤫 No chapas | 1234953587671433397 | ídem, límite pequeño (Jockie ocupa plaza) |
 | 🌍 Público | 1575474276021051534 | **Todos, también sin rol** (creado 2026-11-26) |
 | 🎙️ Reclutamiento | 1361348193027100742 | Sin rol y cazapanchos entran; los roles lo ven pero no entran |
