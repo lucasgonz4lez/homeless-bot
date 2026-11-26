@@ -51,9 +51,9 @@ INVITE = re.compile(r"(discord\.gg|discord(app)?\.com/invite)/[\w-]+", re.I)
 
 
 def trusted(member: discord.abc.User) -> bool:
-    if not isinstance(member, discord.Member):
+    p = getattr(member, "guild_permissions", None)  # un User (sin servidor) no tiene permisos: no es de confianza
+    if p is None:
         return False
-    p = member.guild_permissions
     return member.bot or member.id == member.guild.owner_id or p.administrator or p.manage_messages
 
 
