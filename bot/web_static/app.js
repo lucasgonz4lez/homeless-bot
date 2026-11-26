@@ -1606,6 +1606,7 @@ $("#mv-more").addEventListener("click", () => loadMoney(true));
   if (["splits", "regear"].includes(tab) && !S.me.is_owner) tab = "create";
   if (!["create", "events", "board", "templates", "builds", "splits", "regear", "money", "kills"].includes(tab)) tab = "create";
   if (location.hash === "#kills") tab = "kills";
+  if (location.hash === "#money") tab = "money";
   const m = /^#split-(\d+)$/.exec(location.hash);
   if (m) return openSplitPage(+m[1]);
   setTab(tab);

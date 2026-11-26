@@ -356,7 +356,7 @@ class WebServer:
         if not uid:
             return web.Response(text="Enlace caducado o no válido. Vuelve a usar /eventos en Discord.", status=401)
         go = request.query.get("go", "")
-        dest = f"/#{go}" if re.fullmatch(r"split-\d{1,9}|kills", go) else "/"  # solo destinos conocidos
+        dest = f"/#{go}" if re.fullmatch(r"split-\d{1,9}|kills|money", go) else "/"  # solo destinos conocidos
         resp = web.Response(status=302, headers={"Location": dest, "Referrer-Policy": "no-referrer"})
         resp.set_cookie(COOKIE, self.sign(uid, SESSION_TTL, "session"), max_age=SESSION_TTL, httponly=True,
                         secure=request.secure or request.headers.get("X-Forwarded-Proto") == "https"

@@ -1309,14 +1309,14 @@ class Events(commands.Cog):
     async def eventos(self, interaction: discord.Interaction):
         await self.send_link(interaction)
 
-    async def send_link(self, interaction: discord.Interaction):
+    async def send_link(self, interaction: discord.Interaction, go: str = ""):
         await interaction.response.defer(ephemeral=True)
         base = await self.web.public_url()
         if not base:
             await interaction.followup.send("La web de eventos no está disponible ahora mismo. "
                                             "Prueba en un minuto.", ephemeral=True)
             return
-        url = base + "/login?t=" + self.web.sign(interaction.user.id, 15 * 60)
+        url = base + "/login?t=" + self.web.sign(interaction.user.id, 15 * 60) + (f"&go={go}" if go else "")
         view = discord.ui.View()
         view.add_item(discord.ui.Button(label="Abrir la web de eventos", url=url, emoji="📅"))
         extra = ("\nComo organizador también puedes crear y editar plantillas."

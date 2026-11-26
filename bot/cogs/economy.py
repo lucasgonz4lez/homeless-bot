@@ -1,7 +1,11 @@
 """Economía propia (sustituye a UnbelievaBoat): saldo por persona, clasificación y ajustes del staff.
 
-- /bal [usuario] (o !bal) y /top (o !lb) → cualquiera, solo en #balance (BALANCE_CHANNEL_ID).
-- /dinero añadir|quitar|fijar → staff (Gestionar servidor o rol Organizador).
+- #balance (BALANCE_CHANNEL_ID) es un panel fijo: un mensaje con el bote del gremio y la clasificación, y botones
+  privados (mi saldo, clasificación completa, mis movimientos, web). Se repone solo si se borra y se actualiza
+  cada pocos minutos. El canal es de solo lectura.
+- /bal [usuario] y /top → cualquiera, en cualquier canal, con respuesta privada. !bal y !lb ya no se usan: el bot
+  contesta dónde está el panel.
+- /dinero … → solo el dueño del servidor.
 - Cada cambio queda en money_log (quién, cuánto, por qué, saldo resultante).
 - El /split ingresa aquí con Economy.add().
 - Quien sale del servidor (o es expulsado) pierde el saldo: pasa al bote del gremio (el saldo del bot). Además se
@@ -39,6 +43,11 @@ CREATE TABLE IF NOT EXISTS money_log (
     at       REAL    NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_money_log_user ON money_log (guild_id, user_id);
+CREATE TABLE IF NOT EXISTS balance_panel (
+    guild_id   INTEGER PRIMARY KEY,
+    channel_id INTEGER NOT NULL,
+    message_id INTEGER NOT NULL
+);
 """
 
 
@@ -49,6 +58,37 @@ def fmt(n: int) -> str:
 def is_staff(member: discord.Member) -> bool:
     return member.guild_permissions.manage_guild or bool(
         config.EVENTS_ROLE_ID and member.get_role(config.EVENTS_ROLE_ID))
+
+
+class BalancePanel(discord.ui.View):
+    """Botones fijos del panel de #balance; todas las respuestas son privadas."""
+
+    def __init__(self, cog: "Economy"):
+        super().__init__(timeout=None)
+        self.cog = cog
+
+    @discord.ui.button(label="Mi saldo", emoji="💰", style=discord.ButtonStyle.success, custom_id="bal:me")
+    async def me(self, interaction: discord.Interaction, button):
+        await interaction.response.send_message(
+            embed=await self.cog.balance_embed(interaction.user, interaction.guild_id), ephemeral=True)
+
+    @discord.ui.button(label="Clasificación", emoji="🏆", style=discord.ButtonStyle.primary, custom_id="bal:top")
+    async def top(self, interaction: discord.Interaction, button):
+        await interaction.response.send_message(
+            embed=await self.cog.top_embed(interaction.guild, limit=25, me=interaction.user), ephemeral=True)
+
+    @discord.ui.button(label="Mis movimientos", emoji="📜", style=discord.ButtonStyle.secondary, custom_id="bal:log")
+    async def history(self, interaction: discord.Interaction, button):
+        await interaction.response.send_message(
+            embed=await self.cog.history_embed(interaction.user, interaction.guild_id), ephemeral=True)
+
+    @discord.ui.button(label="Ver en la web", emoji="🌐", style=discord.ButtonStyle.secondary, custom_id="bal:web")
+    async def web(self, interaction: discord.Interaction, button):
+        events = interaction.client.get_cog("Events")
+        if not events:
+            await interaction.response.send_message("La web no está disponible ahora mismo.", ephemeral=True)
+            return
+        await events.send_link(interaction, go="money")
 
 
 class Economy(commands.Cog):
@@ -64,10 +104,17 @@ class Economy(commands.Cog):
         await self.db.conn.executescript(SCHEMA)
         await self.db.conn.commit()
         self._seize_lock = asyncio.Lock()
+        self._panel_lock = asyncio.Lock()
+        self._panel_last: dict | None = None
+        self.panel_view = BalancePanel(self)
+        self.bot.add_view(self.panel_view)
         self.sweep_left.start()
+        if config.BALANCE_CHANNEL_ID:
+            self.panel_loop.start()
 
     async def cog_unload(self):
         self.sweep_left.cancel()
+        self.panel_loop.cancel()
 
     # ------------------------------------------------ quien se va del servidor deja su saldo en el bote
 
@@ -168,15 +215,101 @@ class Economy(commands.Cog):
             e.set_footer(text=f"Puesto #{rank} en la clasificación")
         return e
 
-    async def top_embed(self, guild: discord.Guild) -> discord.Embed:
-        rows = await self.top(guild.id)
+    async def top_embed(self, guild: discord.Guild, limit: int = 10,
+                        me: discord.abc.User | None = None) -> discord.Embed:
+        rows = await self.top(guild.id, limit)
         lines = []
         for i, r in enumerate(rows, 1):
             m = guild.get_member(r["user_id"])
             name = discord.utils.escape_markdown(m.display_name) if m else f"<@{r['user_id']}>"
-            lines.append(f"**{i}.** {name} · {COIN} {fmt(r['amount'])}")
-        return discord.Embed(title=f"🏆 Clasificación · {guild.name}", color=GOLD,
-                             description="\n".join(lines) or "Todavía nadie tiene saldo.")
+            mark = " ← tú" if me and r["user_id"] == me.id else ""
+            lines.append(f"**{i}.** {name} · {COIN} {fmt(r['amount'])}{mark}")
+        e = discord.Embed(title=f"🏆 Clasificación · {guild.name}", color=GOLD,
+                          description="\n".join(lines) or "Todavía nadie tiene saldo.")
+        if me and not any(r["user_id"] == me.id for r in rows):
+            rank = await self.rank(guild.id, me.id)
+            amount = await self.balance(guild.id, me.id)
+            e.set_footer(text=f"Tú: puesto #{rank} · {fmt(amount)}" if rank else "Tú: sin saldo")
+        return e
+
+    async def history_embed(self, member: discord.abc.User, guild_id: int, limit: int = 10) -> discord.Embed:
+        rows = await self.db._all("SELECT * FROM money_log WHERE guild_id = ? AND user_id = ? ORDER BY id DESC LIMIT ?",
+                                  (guild_id, member.id, limit))
+        lines = [f"<t:{int(r['at'])}:d> **{'+' if r['delta'] >= 0 else '−'}{fmt(abs(r['delta']))}** → "
+                 f"{fmt(r['balance'])} · {discord.utils.escape_markdown(r['reason'][:80])}" for r in rows]
+        e = discord.Embed(title="📜 Tus últimos movimientos", color=GOLD,
+                          description="\n".join(lines) or "Todavía no tienes movimientos.")
+        e.set_footer(text="Todos los movimientos: botón «Ver en la web» → Movimientos")
+        return e
+
+    async def panel_embed(self, guild: discord.Guild) -> discord.Embed:
+        bank = await self.balance(guild.id, self.bot.user.id)
+        row = await self.db._one("SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM balances "
+                                 "WHERE guild_id = ? AND amount > 0 AND user_id != ?", (guild.id, self.bot.user.id))
+        rows = await self.top(guild.id, 5)
+        medals = ["🥇", "🥈", "🥉", "4.", "5."]
+        top = []
+        for i, r in enumerate(rows):
+            m = guild.get_member(r["user_id"])
+            name = discord.utils.escape_markdown(m.display_name) if m else f"<@{r['user_id']}>"
+            top.append(f"{medals[i]} {name} · {COIN} {fmt(r['amount'])}")
+        e = discord.Embed(title="⚖️ Balance de Los Vagabundos", color=GOLD, description=(
+            "Aquí está el dinero de cada uno dentro del gremio: lo que cobras en los repartos de las actividades "
+            "(splits) y los reequips. Para cobrarlo en el juego, habla con el staff.\n\n"
+            "Pulsa los botones de abajo: **las respuestas solo las ves tú**."))
+        e.add_field(name="🏛️ Bote del gremio", value=f"{COIN} **{fmt(bank)}**", inline=True)
+        e.add_field(name="👥 En saldos de miembros", value=f"{COIN} **{fmt(row['total'])}** · {row['n']} personas",
+                    inline=True)
+        e.add_field(name="🏆 Top 5", value="\n".join(top) or "Todavía nadie tiene saldo.", inline=False)
+        e.add_field(name="ℹ️ Cómo funciona", inline=False, value=(
+            "• **Splits**: al repartir una actividad, tu parte se suma aquí a las 24 h.\n"
+            "• **Donar**: en el anuncio del reparto puedes donar tu parte al bote del gremio.\n"
+            "• **Reequips**: si mueres en una actividad, el gremio te lo puede reponer desde el bote.\n"
+            "• Si te vas del servidor, tu saldo pasa al bote."))
+        e.set_footer(text="Se actualiza solo cada pocos minutos")
+        return e
+
+    # ------------------------------------------------ panel fijo de #balance
+
+    @tasks.loop(minutes=3)
+    async def panel_loop(self):
+        try:
+            await self.sync_panel()
+        except Exception:
+            log.exception("Fallo actualizando el panel de #balance")
+
+    @panel_loop.before_loop
+    async def before_panel(self):
+        await self.bot.wait_until_ready()
+
+    async def sync_panel(self, force: bool = False) -> None:
+        channel = self.bot.get_channel(config.BALANCE_CHANNEL_ID)
+        if not isinstance(channel, discord.TextChannel):
+            return
+        async with self._panel_lock:
+            guild = channel.guild
+            embed = await self.panel_embed(guild)
+            key = embed.to_dict()
+            row = await self.db._one("SELECT * FROM balance_panel WHERE guild_id = ?", (guild.id,))
+            if row and row["channel_id"] == channel.id:
+                if key == self._panel_last and not force:
+                    return
+                try:
+                    await channel.get_partial_message(row["message_id"]).edit(embed=embed, view=self.panel_view)
+                    self._panel_last = key
+                    return
+                except discord.NotFound:
+                    pass  # lo borraron: se publica otro
+            msg = await channel.send(embed=embed, view=self.panel_view)
+            try:
+                await msg.pin(reason="Panel de balance")
+            except discord.HTTPException:
+                pass
+            await self.db.conn.execute("INSERT OR REPLACE INTO balance_panel VALUES (?, ?, ?)",
+                                       (guild.id, channel.id, msg.id))
+            await self.db.conn.commit()
+            self._panel_last = key
+            log.info("Panel de #balance publicado (%s)", msg.id)
 
     # ------------------------------------------------ comandos para todos
 
@@ -184,42 +317,30 @@ class Economy(commands.Cog):
     @app_commands.describe(usuario="De quién (por defecto, tú)")
     @app_commands.guild_only()
     async def bal(self, interaction: discord.Interaction, usuario: discord.Member | None = None):
-        if config.BALANCE_CHANNEL_ID and interaction.channel_id != config.BALANCE_CHANNEL_ID:
-            await interaction.response.send_message(f"Usa /bal en <#{config.BALANCE_CHANNEL_ID}>.", ephemeral=True)
-            return
         await interaction.response.send_message(
-            embed=await self.balance_embed(usuario or interaction.user, interaction.guild_id))
+            embed=await self.balance_embed(usuario or interaction.user, interaction.guild_id), ephemeral=True)
 
     @app_commands.command(name="top", description="Clasificación de saldos del servidor")
     @app_commands.guild_only()
     async def top_cmd(self, interaction: discord.Interaction):
-        if config.BALANCE_CHANNEL_ID and interaction.channel_id != config.BALANCE_CHANNEL_ID:
-            await interaction.response.send_message(f"Usa /top en <#{config.BALANCE_CHANNEL_ID}>.", ephemeral=True)
-            return
-        await interaction.response.send_message(embed=await self.top_embed(interaction.guild))
+        await interaction.response.send_message(
+            embed=await self.top_embed(interaction.guild, limit=25, me=interaction.user), ephemeral=True)
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        """Los de siempre: !bal [@alguien], !balance, !lb, !leaderboard."""
+        """!bal, !lb… ya no se usan: se indica el panel de #balance y se borra todo a los pocos segundos."""
         if message.author.bot or not message.guild:
             return
         parts = message.content.strip().split()
-        if not parts:
+        if not parts or parts[0].lower() not in ("!bal", "!balance", "!lb", "!leaderboard", "!top"):
             return
-        cmd = parts[0].lower()
-        if cmd in ("!bal", "!balance"):
-            if config.BALANCE_CHANNEL_ID and message.channel.id != config.BALANCE_CHANNEL_ID:
-                await message.reply(f"Usa !bal en <#{config.BALANCE_CHANNEL_ID}>.", mention_author=False,
-                                    delete_after=8)
-                return
-            target = message.mentions[0] if message.mentions else message.author
-            await message.reply(embed=await self.balance_embed(target, message.guild.id), mention_author=False)
-        elif cmd in ("!lb", "!leaderboard", "!top"):
-            if config.BALANCE_CHANNEL_ID and message.channel.id != config.BALANCE_CHANNEL_ID:
-                await message.reply(f"Usa {cmd} en <#{config.BALANCE_CHANNEL_ID}>.", mention_author=False,
-                                    delete_after=8)
-                return
-            await message.reply(embed=await self.top_embed(message.guild), mention_author=False)
+        where = f"<#{config.BALANCE_CHANNEL_ID}>" if config.BALANCE_CHANNEL_ID else "#balance"
+        try:
+            await message.reply(f"Ahora el saldo y la clasificación están en el panel de {where} (botones), "
+                                 "o usa `/bal` y `/top`.", mention_author=False, delete_after=10)
+            await message.delete(delay=10)
+        except discord.HTTPException:
+            pass
 
     # ------------------------------------------------ staff
 
