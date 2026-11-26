@@ -14,7 +14,7 @@
 # 1. copia de la base de datos
 ssh 192.168.1.150 'cp ~/discord-bot/data/bot.db ~/discord-bot/data/bot.db.antes-<motivo>'
 # 2. sincronizar código (sin datos, sin .env, sin vault)
-rsync -a --delete --exclude __pycache__ --exclude .git --exclude data --exclude .env --exclude vault ./ 192.168.1.150:discord-bot/
+rsync -a --delete --exclude __pycache__ --exclude .git --exclude data --exclude .env --exclude vault --exclude tests ./ 192.168.1.150:discord-bot/
 # 3. reconstruir solo el bot y esperar a que conecte
 ssh 192.168.1.150 'cd ~/discord-bot && docker compose up -d --build --no-deps bot; \
   until docker compose logs --since 1m bot 2>&1 | grep -q Conectado; do sleep 3; done'
@@ -40,5 +40,5 @@ Desde el 2026-11-26 el código está en git (`~/Work/discord-bot`) con copia en 
 - **Cada cambio = un commit** con mensaje en español que diga qué cambia para el servidor.
 - **Cada despliegue = una etiqueta** `vX.Y.Z`: Y sube con funciones nuevas, Z con arreglos. `v1.0.0` = estado en producción al empezar.
 - Se despliega **solo lo que está en un commit**: antes de `rsync`, `git status` limpio.
-- Comprobar que producción coincide con el repo: `rsync -anc --delete --exclude __pycache__ --exclude .git --exclude data --exclude .env --exclude vault --itemize-changes ./ 192.168.1.150:discord-bot/` (sin salida, salvo `./`, = iguales).
+- Comprobar que producción coincide con el repo: `rsync -anc --delete --exclude __pycache__ --exclude .git --exclude data --exclude .env --exclude vault --exclude tests --itemize-changes ./ 192.168.1.150:discord-bot/` (sin salida, salvo `./`, = iguales).
 - Volver a una versión: `git checkout vX.Y.Z` y desplegar (la base de datos no vuelve atrás: para eso están las copias).
