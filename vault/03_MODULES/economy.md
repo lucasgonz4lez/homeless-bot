@@ -6,11 +6,15 @@ Saldos propios (sustituye a UnbelievaBoat, expulsado el 2026-11-05). La plata es
 - **Bote del gremio** = saldo del propio bot. Recibe descuentos de los splits (si compra el gremio), donaciones y saldos de quien se va. Paga los reequips.
 - **El dueño** es una cuenta más («Tuyo» en `/dinero banco`).
 
+## Panel de #balance (desde v1.3.0)
+#balance es de **solo lectura**: un mensaje fijado del bot (tabla `balance_panel`) con el bote del gremio, el dinero en saldos, el top 5 y cómo funciona. Se actualiza cada 3 min si cambia y se vuelve a publicar si lo borran. Botones persistentes (`bal:me`, `bal:top`, `bal:log`, `bal:web`) con respuesta **privada**: mi saldo, clasificación (top 25 + tu puesto), mis últimos 10 movimientos y la web en Movimientos (`go=money`).
+
 ## Comandos
 | Comando | Quién | Dónde | Qué |
 |---|---|---|---|
-| `/bal [usuario]`, `!bal` | todos | solo #balance | Saldo y posición |
-| `/top`, `!lb`, `!top`, `!leaderboard` | todos | solo #balance | Clasificación (sin el bot) |
+| `/bal [usuario]` | todos | cualquiera (privado) | Saldo y posición |
+| `/top` | todos | cualquiera (privado) | Clasificación (sin el bot) |
+| `!bal`, `!lb`… | — | — | Ya no funcionan: el bot indica el panel y borra el mensaje a los 10 s |
 | `/dinero añadir usuario cantidad [motivo]` | dueño | | Crea dinero |
 | `/dinero dar usuario cantidad [desde] [motivo]` | dueño | | Pasa dinero de su saldo o del bote a alguien (transferencia) |
 | `/dinero quitar usuario cantidad\|todo [motivo]` | dueño | | Resta (p. ej. al pagarle en el juego) |

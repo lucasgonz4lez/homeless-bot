@@ -25,7 +25,7 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 **⚔️ GREMIO** (MIEMBRO, contenido y cooldown):
 | Canal | ID | Uso |
 |---|---|---|
-| ⚖️・balance | 1524716891371995187 | `/bal`, `/top` (solo aquí) |
+| ⚖️・balance | 1524716891371995187 | Panel fijo de saldos con botones (solo lectura) |
 | 🎥・content | 1526217691147538433 | Anuncios de actividades (el bot lo mantiene limpio) |
 | 📢・cta | 1574501118493327383 | Avisos de CTA; solo escribe el dueño |
 | 💰・splits | 1567983543202877490 | Anuncios de repartos |

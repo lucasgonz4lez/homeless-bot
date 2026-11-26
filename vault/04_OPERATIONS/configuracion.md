@@ -19,7 +19,7 @@
 | `KILLS_CHANNEL_ID` | ☠️・kills | Kill feed |
 | `ALBION_GUILD_ID` / `ALBION_API` | Los Vagabundos / gameinfo-ams | Albion |
 | `SPLITS_CHANNEL_ID` | 💰・splits | Anuncios de reparto sin hilo |
-| `BALANCE_CHANNEL_ID` | ⚖️・balance | Único canal de /bal y /top |
+| `BALANCE_CHANNEL_ID` | ⚖️・balance | Canal del panel fijo de saldos |
 | `LINK_ROLE_IDS` | cooldown | Roles que deben vincularse (además de los de mención) |
 | `LINKED_ROLE_ID` | 🔗 Vinculado | Marca de vinculado |
 | `MUSIC_BOT_IDS` | Jockie | Bots que entran a los canales de actividades |

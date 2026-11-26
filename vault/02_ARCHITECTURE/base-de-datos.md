@@ -10,7 +10,7 @@ El esquema está **repartido**: `bot/db.py` tiene el base y cada cog añade el s
 | ticket_config, ticket_types, tickets, autodelete, welcome_config | `db.py` |
 | event_templates, event_contents, build_requests, events, event_signups, event_signup_log, event_roster, event_splits, event_payouts, vista event_attendance | `db.py` |
 | split_donations, split_settings | `cogs/split.py` |
-| balances, money_log | `cogs/economy.py` |
+| balances, money_log, balance_panel | `cogs/economy.py` |
 | albion_links | `cogs/links.py` |
 | killfeed_seen, kill_events, item_names | `cogs/killfeed.py` |
 | regears, regear_cache, market_prices | `cogs/regear.py` |
