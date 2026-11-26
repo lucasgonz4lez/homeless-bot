@@ -59,3 +59,6 @@ ACTIVITY_BACKFILL_DAYS = int(os.getenv("ACTIVITY_BACKFILL_DAYS") or 60)  # mensa
 # --- canales de voz temporales (cogs/tempvoice.py) ---
 # Canal de voz de entrada: al unirse, el bot crea un canal para esa persona. 0 = desactivado
 TEMPVOICE_LOBBY_ID = int(os.getenv("TEMPVOICE_LOBBY_ID") or 1575598271630544926)  # ➕ Crear canal
+
+# --- seguridad (cogs/security.py) ---
+SECURITY_CHANNEL_ID = int(os.getenv("SECURITY_CHANNEL_ID") or 1575600258409300029)  # 🛡️・seguridad (solo admins)

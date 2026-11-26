@@ -13,6 +13,7 @@
 | `/ticket cerrar\|agregar\|quitar\|renombrar` | staff, dentro del ticket | tickets |
 | `/bienvenida config\|probar` | Gestionar servidor | welcome |
 | `/autoborrar activar\|desactivar` | Gestionar mensajes | autodelete |
+| `/seguridad estado\|raid` | dueño y administradores | security |
 
 Botones persistentes: `ev:<id>:<acción>`, `ticket:open:<tipo>`, `link:open`, `web:open`, `split:donate:<sid>`.
 

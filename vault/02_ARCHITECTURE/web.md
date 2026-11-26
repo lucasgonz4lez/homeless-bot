@@ -6,7 +6,8 @@ Servidor aiohttp dentro del propio bot, puerto 8080. Sale a internet por **cloud
 1. `/eventos` en Discord o el botón «🌐 Entrar a la web» (`web:open`, en 🌐・web) dan un **enlace personal firmado** (15 min).
 2. `/login?t=…` pone la cookie `ev_session` (7 días). `go=` lleva a una pestaña (`split-<id>`, `kills`…).
 3. Cada petición: `auth()` (cualquiera con sesión), `organizer()` (rol Organizador), `owner()` (dueño del servidor).
-4. Middleware `errors`: las peticiones que no son GET deben ser `application/json` (bloquea formularios de otras webs); `EventError` → 400 con el texto.
+4. Middleware `ratelimit`: límite de peticiones por IP (ver [[03_MODULES/security]]).
+5. Middleware `errors`: las peticiones que no son GET deben ser `application/json` (bloquea formularios de otras webs); `EventError` → 400 con el texto.
 
 ## Pestañas
 | Pestaña | Quién | Qué |

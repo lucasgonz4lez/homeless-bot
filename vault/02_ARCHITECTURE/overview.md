@@ -12,7 +12,7 @@ Discord  ⇄  discord.py (bot/main.py) ── cogs (bot/cogs/*.py)
 
 ## Arranque (`bot/main.py`)
 1. `Bot.setup_hook`: conecta la base de datos (`Database.connect` crea tablas y aplica migraciones de columnas).
-2. Carga las extensiones de `EXTENSIONS` en orden: general, tickets, welcome, autodelete, **events** (arranca la web), economy, split, backup, killfeed, links, regear, guildwatch, activity, tempvoice.
+2. Carga las extensiones de `EXTENSIONS` en orden: general, tickets, welcome, autodelete, **events** (arranca la web), economy, split, backup, killfeed, links, regear, guildwatch, activity, tempvoice, security.
 3. Sincroniza los slash commands **solo en el servidor** (`GUILD_ID`, aparecen al momento). Si falla la red, sigue con los ya registrados.
 4. `on_app_command_error` traduce errores a mensajes efímeros en español.
 

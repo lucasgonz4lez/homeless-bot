@@ -48,7 +48,7 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 | 🌍 Público | 1575474276021051534 | **Todos, también sin rol** (creado 2026-11-26) |
 | 🎙️ Reclutamiento | 1361348193027100742 | Sin rol y cazapanchos entran; los roles lo ven pero no entran |
 
-**🛠️ STAFF**: 🔒 Staff (voz) · 📋・comandos-staff (1568807998233641010, chuleta fijada 1568808000863473730: **actualizarla si cambian los comandos**) · 🔒・staff · 🗄️・copias (1568087806134329534, copias diarias)
+**🛠️ STAFF**: 🔒 Staff (voz) · 📋・comandos-staff (1568807998233641010, chuleta fijada 1568808000863473730: **actualizarla si cambian los comandos**) · 🔒・staff · 🗄️・copias (1568087806134329534, copias diarias) · 🛡️・seguridad (1575600258409300029, avisos de seguridad, solo admins)
 
 **🎫 TICKETS** (1567135875022717024): 📋・ticket-logs (1567135876902035568, logs de tickets y avisos de guildwatch) + un canal por ticket abierto.
 

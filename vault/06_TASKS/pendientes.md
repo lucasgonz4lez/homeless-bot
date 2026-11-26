@@ -8,6 +8,11 @@
 - 🌍 Público: ¿para todos o solo con rol?
 - Publicar en #kills las 41 kills recuperadas; subir el límite de No chapas por Jockie; panel de actividad solo para staff; política de autocancelación.
 
+## Seguridad (recomendado, sin aplicar)
+- Verificación del servidor a Media (ahora Baja).
+- 2FA obligatorio para moderar.
+- Reglas de AutoMod de Discord (palabras, spam de menciones).
+
 ## Técnicos
 - Actualizar la chuleta de 📋・comandos-staff con `/apuntar`, `/desapuntar` y `/dinero dar`.
 - Revisar `/ayuda`.

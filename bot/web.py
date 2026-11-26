@@ -195,7 +195,7 @@ class WebServer:
     # ------------------------------------------------ servidor
 
     async def start(self) -> None:
-        app = web.Application(middlewares=[self.errors], client_max_size=256 * 1024)
+        app = web.Application(middlewares=[self.ratelimit, self.errors], client_max_size=256 * 1024)
         r = app.router
         r.add_get("/", self.index)
         r.add_get("/login", self.login)
@@ -252,6 +252,48 @@ class WebServer:
     async def stop(self) -> None:
         if self.runner:
             await self.runner.cleanup()
+
+    # Límite de peticiones por IP (anti-abuso / mini anti-DDoS; Cloudflare ya filtra lo gordo delante del túnel).
+    # (ruta que empieza por, peticiones, segundos); se aplica la primera que encaje.
+    RATE_LIMITS = (("/login", 20, 60), ("/api/", 240, 60), ("/", 400, 60))
+    RATE_WRITE = (60, 60)  # además: POST/PUT/DELETE por IP
+
+    @staticmethod
+    def client_ip(request: web.Request) -> str:
+        """IP real: el túnel de Cloudflare la pasa en CF-Connecting-IP (si no, la de la conexión)."""
+        return (request.headers.get("CF-Connecting-IP") or request.remote or "?").strip()
+
+    def _hit(self, key: tuple, limit: int, window: int) -> bool:
+        now = time.time()
+        q = self._rate.setdefault(key, [])
+        while q and q[0] < now - window:
+            q.pop(0)
+        if len(q) >= limit:
+            return False
+        q.append(now)
+        return True
+
+    @web.middleware
+    async def ratelimit(self, request: web.Request, handler):
+        if not hasattr(self, "_rate"):
+            self._rate, self._rate_clean, self._rate_warned = {}, time.time(), {}
+        ip = self.client_ip(request)
+        now = time.time()
+        if now - self._rate_clean > 300:  # limpiar IPs viejas
+            self._rate = {k: q for k, q in self._rate.items() if q and q[-1] > now - 120}
+            self._rate_clean = now
+        path = request.path
+        prefix, limit, window = next(r for r in self.RATE_LIMITS if path.startswith(r[0]))
+        ok = self._hit((ip, prefix), limit, window)
+        if ok and request.method not in ("GET", "HEAD"):
+            ok = self._hit((ip, "write"), *self.RATE_WRITE)
+        if not ok:
+            if now - self._rate_warned.get(ip, 0) > 600:
+                self._rate_warned[ip] = now
+                log.warning("Web: demasiadas peticiones desde %s (%s %s)", ip, request.method, path)
+            return web.json_response({"error": "Demasiadas peticiones. Espera un minuto."}, status=429,
+                                     headers={"Retry-After": "60"})
+        return await handler(request)
 
     @web.middleware
     async def errors(self, request: web.Request, handler):
