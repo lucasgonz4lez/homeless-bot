@@ -2,7 +2,7 @@
 
 Lo que se vio al documentar el bot (2026-11-26). Ordenado de más a menos importante. Nada de esto está hecho todavía.
 
-## 1. Control de versiones
+## 1. Control de versiones ✅ (hecho el 2026-11-26: commit inicial y etiqueta v1.0.0)
 - **El repo git no tiene ningún commit** (`master` vacío, todo sin seguimiento). No hay historial ni forma de volver atrás salvo las copias de la base de datos.
 - Propuesta: primer commit con el estado actual (sin `.env`, `data/`), luego ramas por cambio y despliegue desde un commit conocido.
 
@@ -60,7 +60,7 @@ Ninguno. Lo más valioso de probar: el cálculo del split, `missing_slots`, `mon
 `config.py` lleva los IDs del servidor como valores por defecto. Es cómodo, pero mezcla código y datos. Alternativa: dejarlos solo en `.env` (con `.env.example` completo) o en un `servidor.toml` versionado.
 
 ## Orden propuesto
-1. Commit inicial + ramas.
+1. ~~Commit inicial~~ ✅ (v1.0.0).
 2. Tests del cálculo del split y de las funciones puras.
 3. `core/albion.py` + `core/fmt` + permisos comunes.
 4. Partir events.py y web.py por dominio (sin cambiar comportamiento).

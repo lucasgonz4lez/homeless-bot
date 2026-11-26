@@ -34,3 +34,11 @@ Indicador en la barra de este PC: módulo `bot-homeless` del shell de Omarchy (`
 - `PyNaCl/davey is not installed`: el bot no usa voz, se ignora.
 - `No pude poner el botón de donar al reparto 5: 404`: anuncio viejo borrado, inofensivo.
 - 429 de la API de Albion o de Discord: se reintenta solo.
+
+## Versiones (git)
+Desde el 2026-11-26 el código está en git (`~/Work/discord-bot`, sin remoto). `.env` y `data/` no entran nunca.
+- **Cada cambio = un commit** con mensaje en español que diga qué cambia para el servidor.
+- **Cada despliegue = una etiqueta** `vX.Y.Z`: Y sube con funciones nuevas, Z con arreglos. `v1.0.0` = estado en producción al empezar.
+- Se despliega **solo lo que está en un commit**: antes de `rsync`, `git status` limpio.
+- Comprobar que producción coincide con el repo: `rsync -anc --delete --exclude __pycache__ --exclude .git --exclude data --exclude .env --exclude vault --itemize-changes ./ 192.168.1.150:discord-bot/` (sin salida, salvo `./`, = iguales).
+- Volver a una versión: `git checkout vX.Y.Z` y desplegar (la base de datos no vuelve atrás: para eso están las copias).
