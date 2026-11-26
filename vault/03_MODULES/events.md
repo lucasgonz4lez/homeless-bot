@@ -9,14 +9,13 @@ El módulo más grande (~1300 líneas). Actividades estilo Raid-Helper con conte
 
 ## Ciclo de vida
 ```
-publicar (web) ─► open ──(15 min antes: remind)──► hora de inicio ─┬─ completo ─► closed (save_roster)
-                    │                                               └─ faltan plazas ─► cancelled (autocancelación)
+publicar (web) ─► open ──(15 min antes: remind)──► hora de inicio ─► closed (save_roster) ─► voz 10 min ─► hilo en #splits
                     └─ cancelar (web/Discord) ─► cancelled
 cancelled/closed ─ «Sí se hizo» ─► closed   ·   cancelled ─ «Reactivar» o cambiar hora futura ─► open
 ```
 - **Publicar**: mensaje en #content mencionando MIEMBRO y contenido (`EVENT_MENTION_ROLE_IDS`).
 - **Recordatorio** (`REMIND_MINUTES`=15): MD a cada apuntado (si los tiene cerrados, se le menciona en una respuesta) y se crea el canal de voz.
-- **Inicio** (`tick`, cada 30 s): si algún rol con límite no está completo (`missing_slots`), se **cancela** y avisa; si no, `closed` + `save_roster`.
+- **Inicio** (`tick`, cada 30 s): siempre `closed` + `save_roster`, aunque falten plazas (desde v1.5.0 ya no se autocancela). Si se hizo o no lo decide la voz → [[03_MODULES/splitthreads]].
 - **Cambiar hora**: botón 🕒 (siempre activo, también en cerradas y canceladas) o la web. Una hora futura **reabre** la actividad y la republica sin avisar. No se puede si ya tiene un reparto no deshecho.
 - **Recuperar** (Splits → Cancelados): «✅ Sí se hizo» (`restore_event(done=True)`) o «↩️ Reactivar» (si aún no ha empezado).
 

@@ -993,15 +993,8 @@ class Events(commands.Cog):
                         ev = await self.db.get_event(ev["id"])
                         if not ev or ev["status"] != "open":
                             continue
-                        missing = missing_slots(ev, await self.db.signups(ev["id"]))
-                        if missing:  # no se llenó: se cancela en vez de empezar
-                            await self.db.set_event_status(ev["id"], "cancelled")
-                            ev = await self.db.get_event(ev["id"])
-                            await self.refresh_message(ev)
-                            self.keep_cancelled(ev)
-                            await self.announce_unfilled(ev, missing)
-                            self.tidy_soon(CANCELLED_GRACE + 2)
-                            continue
+                        # Ya no se cancela sola aunque falten plazas: si se hizo o no lo dice la voz
+                        # (cogs/splitthreads.py abre el hilo de reparto) o el dueño desde ese hilo o la web.
                         await self.db.set_event_status(ev["id"], "closed")
                         await self.save_roster(ev)
                         await self.refresh_message(await self.db.get_event(ev["id"]))
@@ -1072,7 +1065,7 @@ class Events(commands.Cog):
             if ev.get("message_id") else None
         text = f"⏰ **{ev['title']}** empieza <t:{ev['start_ts']}:R> (<t:{ev['start_ts']}:t>)." \
                + (f"\n🔊 Canal de voz: {voice.mention}" if voice else "") \
-               + (f"\n⚠️ Faltan: {missing_text(missing)}. Si no se llena antes de empezar, **se cancela**." if missing else "") \
+               + (f"\n⚠️ Faltan: {missing_text(missing)}." if missing else "") \
                + (f"\n{link}" if link else "")
         failed = []
         for uid in users:

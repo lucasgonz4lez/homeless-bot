@@ -11,7 +11,7 @@ from bot.db import Database
 
 log = logging.getLogger("bot")
 
-EXTENSIONS = ("bot.cogs.general", "bot.cogs.tickets", "bot.cogs.welcome", "bot.cogs.autodelete", "bot.cogs.events", "bot.cogs.economy", "bot.cogs.split", "bot.cogs.backup", "bot.cogs.killfeed", "bot.cogs.links", "bot.cogs.regear", "bot.cogs.guildwatch", "bot.cogs.activity", "bot.cogs.tempvoice", "bot.cogs.security")
+EXTENSIONS = ("bot.cogs.general", "bot.cogs.tickets", "bot.cogs.welcome", "bot.cogs.autodelete", "bot.cogs.events", "bot.cogs.economy", "bot.cogs.split", "bot.cogs.backup", "bot.cogs.killfeed", "bot.cogs.links", "bot.cogs.regear", "bot.cogs.guildwatch", "bot.cogs.activity", "bot.cogs.tempvoice", "bot.cogs.security", "bot.cogs.splitthreads")
 
 
 class Bot(commands.Bot):
