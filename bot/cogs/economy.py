@@ -284,7 +284,7 @@ class Economy(commands.Cog):
                     inline=True)
         e.add_field(name="🏆 Top 5", value="\n".join(top) or "Todavía nadie tiene saldo.", inline=False)
         e.add_field(name="ℹ️ Cómo funciona", inline=False, value=(
-            "• **Splits**: al repartir una actividad, tu parte se suma aquí a las 24 h.\n"
+            "• **Splits**: al repartir una actividad, tu parte se suma aquí a las 3 h.\n"
             "• **Donar**: en el anuncio del reparto puedes donar tu parte al bote del gremio.\n"
             "• **Reequips**: si mueres en una actividad, el gremio te lo puede reponer desde el bote.\n"
             "• Si te vas del servidor, tu saldo pasa al bote."))

@@ -30,7 +30,7 @@ Una actividad publicada. `status`: `open` → `closed` (empezó) o `cancelled`. 
 - Vista `event_attendance`: quién fue a qué (cerradas, sin `split_skip`, solo roles reales).
 
 ### event_splits / event_payouts / split_donations / split_settings
-- `event_splits.status`: `pending` (24 h de margen) → `paid`; `undone` si se deshace. Guarda bolsas, items, descuentos, comprador (`buyer_id`), `request` (lo rellenado, para modificar), `message_id/message_channel` del anuncio.
+- `event_splits.status`: `pending` (3 h de margen; 24 h hasta v1.5.0) → `paid`; `undone` si se deshace. Guarda bolsas, items, descuentos, comprador (`buyer_id`), `request` (lo rellenado, para modificar), `message_id/message_channel` del anuncio.
 - `event_payouts`: cada pago (concepto «Parte», coste extra o «Descuentos» al bot).
 - `split_donations`: quién donó su parte al bote (una por reparto y persona).
 - `split_settings.discounts`: descuentos globales (p. ej. «Descuento» 15 % al total).

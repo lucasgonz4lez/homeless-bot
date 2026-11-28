@@ -12,7 +12,7 @@
 ## Qué hace (resumen)
 1. **Reclutamiento**: tickets con aceptación como miembro o contenido, obligando a vincular la cuenta de Albion. → [[03_MODULES/tickets]], [[03_MODULES/links]]
 2. **Actividades**: anuncios con botones por rol y build, recordatorio, cierre, canal de voz propio y una web para crearlas. → [[03_MODULES/events]]
-3. **Botín**: reparto a partes iguales con descuentos, costes extra, 24 h de margen y donaciones al bote. → [[03_MODULES/split]]
+3. **Botín**: reparto a partes iguales con descuentos, costes extra, 3 h de margen y donaciones al bote. → [[03_MODULES/split]]
 4. **Economía**: saldos, bote del gremio, movimientos públicos. → [[03_MODULES/economy]]
 5. **Reequips**: reponer el equipo de quien muere en actividades con dinero del bote. → [[03_MODULES/regear]]
 6. **Albion**: kill feed, estadísticas, aviso de salidas del gremio. → [[03_MODULES/killfeed]], [[03_MODULES/guildwatch]]

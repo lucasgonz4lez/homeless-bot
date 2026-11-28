@@ -1209,13 +1209,13 @@ async function spPreview() {
 }
 $("#sp-pay").addEventListener("click", async () => {
   const per = $("#sp-result .sl.big span:last-child")?.textContent || "";
-  if (!confirm(`¿Pagar el reparto de «${S.sp.title}»? Cada jugador recibe ${per}. Se anunciará en ${S.sp.announce_in}.\n\nSe sumará a los saldos dentro de 24 h: hasta entonces puedes revisarlo, cancelarlo o abonarlo ya desde el registro.`)) return;
+  if (!confirm(`¿Pagar el reparto de «${S.sp.title}»? Cada jugador recibe ${per}. Se anunciará en ${S.sp.announce_in}.\n\nSe sumará a los saldos dentro de 3 h: hasta entonces puedes revisarlo, cancelarlo o abonarlo ya desde el registro.`)) return;
   $("#sp-pay").disabled = true;
   try {
     await api("POST", `/api/split/event/${S.sp.id}/pay`, spRequest());
-    toast(`✅ Reparto anunciado en ${S.sp.announce_in}: se abona en 24 h`);
+    toast(`✅ Reparto anunciado en ${S.sp.announce_in}: se abona en 3 h`);
     $("#sp-body").hidden = true;
-    $("#sp-closed").replaceChildren(el("p", {}, `✅ Reparto hecho: cada jugador recibirá ${per} en su saldo dentro de 24 h. Puedes revisarlo, cancelarlo o abonarlo ya en Splits → Registro de repartos.`));
+    $("#sp-closed").replaceChildren(el("p", {}, `✅ Reparto hecho: cada jugador recibirá ${per} en su saldo dentro de 3 h. Puedes revisarlo, cancelarlo o abonarlo ya en Splits → Registro de repartos.`));
     $("#sp-closed").hidden = false;
   } catch (err) { showError("#sp-error", err.message); $("#sp-pay").disabled = false; }
 });
@@ -1260,7 +1260,7 @@ function drawHistory(list) {
 function openSplitEdit(eventId) { location.hash = `split-${eventId}`; openSplitPage(eventId); window.scrollTo({ top: 0 }); }
 
 async function creditSplit(h, btn) {
-  if (!confirm(`¿Abonar ya el reparto #${h.id} de «${h.title}»?\n\nSe suma ahora a los saldos (${money(h.paid)} en total) sin esperar las 24 h.`)) return;
+  if (!confirm(`¿Abonar ya el reparto #${h.id} de «${h.title}»?\n\nSe suma ahora a los saldos (${money(h.paid)} en total) sin esperar las 3 h.`)) return;
   btn.disabled = true;
   try { await api("POST", `/api/split/${h.id}/credit`, {}); toast("✅ Reparto abonado"); loadSplits(); }
   catch (err) { toast(err.message, true); btn.disabled = false; }

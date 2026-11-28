@@ -11,7 +11,7 @@ Solo el **dueño del servidor**. `/split` (oculto al resto) da un enlace a la p�
 6. Vista en directo y «Confirmar y pagar».
 
 ## Estados
-`pay()` → **pending** 24 h (`CREDIT_DELAY`, no toca saldos) → `credit_due` (cada min) o «Abonar ya» → **paid** (suma a cada saldo en una transacción). Deshacer: si pending, cancela sin tocar saldos; si paid, resta lo cobrado. Un evento solo se reparte una vez (salvo que se deshaga). «✏️ Modificar y volver a repartir» abre la página ya rellenada (`request`).
+`pay()` → **pending** 3 h (`CREDIT_DELAY`, no toca saldos) → `credit_due` (cada min) o «Abonar ya» → **paid** (suma a cada saldo en una transacción). Deshacer: si pending, cancela sin tocar saldos; si paid, resta lo cobrado. Un evento solo se reparte una vez (salvo que se deshaga). «✏️ Modificar y volver a repartir» abre la página ya rellenada (`request`).
 
 ## Hilo de la actividad
 Desde v1.5.0 el hilo en #splits lo abre el bot cuando detecta la actividad en voz → [[03_MODULES/splitthreads]]. `/split` dentro de cualquier hilo sigue funcionando.

@@ -5,13 +5,13 @@ En la página (bot/web.py → /api/split/event/<id>):
 2. Descuentos globales (los define el dueño en la pestaña Splits); se pueden desmarcar para este reparto.
 3. Costes extra de este reparto (coste mapa, cuota caller…): fijos o % del neto; los cobra el creador o un jugador.
 4. Jugadores: la lista final del evento; se puede quitar a quien no vino.
-5. Lo que queda se reparte a partes iguales. Al pagar, el reparto queda «pendiente» CREDIT_DELAY (24 h) para
+5. Lo que queda se reparte a partes iguales. Al pagar, el reparto queda «pendiente» CREDIT_DELAY (3 h) para
    poder revisarlo: no toca ningún saldo. Pasado ese tiempo (o con «Abonar ya» en la web) se suma al saldo de
    cada uno (cog Economy) en una sola transacción y pasa a «paid». Cancelar uno pendiente no toca saldos.
 Cada evento se reparte una sola vez. Solo lo puede hacer el dueño del servidor.
 
 Donar: el anuncio (en el hilo donde se hizo /split) lleva el botón «🎁 Donar mi parte al gremio». Quien cobró en ese
-reparto pasa lo suyo al bote (saldo del bot). Si aún está en el margen de 24 h, la donación queda apuntada y se
+reparto pasa lo suyo al bote (saldo del bot). Si aún está en el margen de 3 h, la donación queda apuntada y se
 aplica al abonarse. El dueño también puede marcar/quitar donaciones en la web.
 """
 import asyncio
@@ -30,7 +30,7 @@ from bot import config
 log = logging.getLogger("bot.split")
 GOLD = 0xF1C40F
 ON_LABEL = {"items": "items", "bags": "bolsas", "total": "total"}
-CREDIT_DELAY = 24 * 3600  # margen para revisar el reparto antes de que llegue a los saldos
+CREDIT_DELAY = 3 * 3600   # margen para revisar el reparto antes de que llegue a los saldos
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS split_donations (
