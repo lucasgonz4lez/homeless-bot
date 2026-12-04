@@ -1,70 +1,79 @@
-# Bot de tickets para Discord
+# Homeless · bot de Discord para un gremio de Albion Online
 
-Sistema de tickets en Python (discord.py) que corre en Docker:
+Bot «todo en uno» del servidor de Discord de **Los Vagabundos**, un gremio de Albion Online (servidor Europa). Sustituye a cuatro bots de terceros (tickets, actividades, economía y moderación) por uno propio, adaptado a la forma de jugar del gremio.
 
-- Un panel con botones, uno por tipo de ticket. Al tocar uno se abre un formulario que pide el motivo.
-- Un canal privado por ticket. Solo lo ven el usuario, el staff y el bot. Cada usuario puede tener 1 ticket abierto a la vez.
-- Botón **Cerrar** (solo staff, con confirmación).
-- Al cerrar un ticket se genera una transcripción `.txt`. Se manda al canal de logs y por DM al usuario, y después se borra el canal.
+**En producción desde noviembre de 2026**, con Docker en un portátil que hace de servidor.
 
-## 1. Crear el bot en Discord (una sola vez)
+## Qué hace
 
-1. Entrá a https://discord.com/developers/applications → **New Application** y ponele un nombre.
-2. En **Bot** → **Reset Token**, copiá el token. Va al `.env` y no se comparte con nadie.
-3. En la misma pestaña, activá **Message Content Intent** (lo usan las transcripciones).
-4. Copiá el **Application ID** desde *General Information*.
-5. Invitá el bot abriendo esta URL. Reemplazá `APP_ID` por tu ID:
-   ```
-   https://discord.com/oauth2/authorize?client_id=APP_ID&permissions=268561424&scope=bot+applications.commands
-   ```
-   Elegí el servidor y autorizá. **Necesitás permiso de "Administrar servidor"** en ese servidor. Un link `discord.gg/...` no sirve para meter bots.
-   La URL ya incluye estos permisos: Ver canales, Enviar mensajes, Gestionar canales, Gestionar roles, Gestionar mensajes, Insertar enlaces, Adjuntar archivos y Leer historial.
-6. Para sacar el ID del servidor: Ajustes de usuario → Avanzado → **Modo desarrollador**. Después hacé clic derecho en el servidor → **Copiar ID**.
+| Módulo | Qué resuelve |
+|---|---|
+| **Reclutamiento** | Tickets con canal privado y transcripción al cerrar. Para entrar hay que vincular el personaje de Albion. |
+| **Actividades** | Anuncios con botones para apuntarse por rol y build, recordatorio, cierre de inscripciones y canal de voz propio. Se crean desde una **web**. |
+| **Botín** | Reparto a partes iguales con descuentos, costes extra y donaciones al bote del gremio. |
+| **Economía** | Saldos, bote del gremio e historial de movimientos. |
+| **Reequipamiento** | Repone con dinero del bote el equipo de quien muere en una actividad. |
+| **Albion** | Kill feed, estadísticas y aviso cuando alguien deja el gremio, con datos de la API del juego. |
+| **Comunidad** | Panel de actividad, bienvenida, canales de voz temporales, protección contra raids y spam, y copia diaria de la base de datos. |
 
-## 2. Configurar y levantar
+## Tecnologías
 
-```bash
-cp .env.example .env      # completá DISCORD_TOKEN y GUILD_ID
-mkdir -p data
-docker compose up -d --build
-docker compose logs -f    # debería decir "Conectado como ..."
+- **Python 3.13** y **discord.py 2**: slash commands, botones persistentes y tareas periódicas.
+- **SQLite** con aiosqlite: cada módulo trae su esquema y sus migraciones se aplican al arrancar.
+- **Web propia**: servidor aiohttp con API REST; frontend en HTML, CSS y JavaScript sin framework.
+- **Pillow**: genera imágenes de las builds.
+- **Docker Compose**: el bot y un túnel de Cloudflare que publica la web.
+- **APIs externas**: Discord, Albion Online (gameinfo) y Albion Online Data Project (precios).
+
+## Arquitectura
+
+```
+Discord  ⇄  discord.py (bot/main.py) ── cogs (bot/cogs/*.py)
+                    │                         │
+                    │                         ├─ SQLite (data/bot.db) vía bot/db.py
+                    │                         └─ APIs de Albion (aiohttp)
+                    └─ WebServer (bot/web.py, aiohttp :8080) ── bot/web_static (HTML/JS/CSS)
+                                    ▲
+                        túnel de Cloudflare ── internet
 ```
 
-El bot se reinicia solo (`restart: unless-stopped`). Los datos quedan en `./data/bot.db`.
+- Cada función es un **cog** independiente, con su propio esquema de base de datos.
+- Los botones guardan sus datos en el `custom_id`, así que **siguen funcionando después de un reinicio**.
+- Las operaciones con dinero van protegidas con un lock para evitar condiciones de carrera.
+- Los cortes de red se reintentan solos (`bot/net.py`).
 
-## 3. Configurar los tickets en el servidor
+## Ponerlo en marcha
 
-1. Creá una categoría (ej. `TICKETS`), un rol de staff y, si querés, un canal de logs privado.
-2. En **Ajustes del servidor → Roles**, poné el rol del bot **por encima** de los roles que tenga que manejar.
-3. `/tickets config categoria:... rol_staff:... canal_logs:...`
-4. Opcional: `/tickets tipo-agregar nombre:Soporte emoji:🛠️ descripcion:...`. Cada tipo agrega un botón al panel.
-5. En el canal público de soporte: `/tickets panel`. Usá `\n` en la descripción para hacer saltos de línea.
+1. En el [Discord Developer Portal](https://discord.com/developers/applications), crea una aplicación, copia el token del bot y activa **Message Content Intent** y **Server Members Intent**.
+2. Configura y arranca:
 
-## Comandos
+   ```bash
+   cp .env.example .env        # rellena DISCORD_TOKEN, GUILD_ID y los IDs de canales y roles
+   docker compose up -d --build
+   docker compose logs -f      # debe decir «Conectado como …»
+   ```
 
-| Comando | Quién | Qué hace |
-|---|---|---|
-| `/tickets config` | admins | categoría, rol de staff y logs |
-| `/tickets tipo-agregar` / `tipo-quitar` / `tipos` | admins | gestionar tipos |
-| `/tickets panel` | admins | publicar el panel |
-| `/ticket agregar` / `quitar` | staff | sumar o sacar a alguien del ticket |
-| `/ticket renombrar` | staff | renombrar el canal (máximo 2 veces cada 10 minutos) |
-| `/ticket cerrar` | staff | cerrar con motivo opcional |
-| `/ping`, `/ayuda` | todos | |
+El bot está hecho para un servidor concreto: muchos valores por defecto de `bot/config.py` son los del servidor del gremio.
+
+## Pruebas
+
+`tests/` tiene simulacros que ejecutan los módulos sin conectarse a Discord, con objetos falsos. Por ejemplo, `simulacro_seguridad.py` lanza un raid, spam y un borrado masivo contra el módulo de seguridad:
+
+```bash
+docker run --rm -e PYTHONPATH=/w -v "$PWD":/w -w /w discord-bot-test python tests/simulacro_seguridad.py
+```
 
 ## Estructura
 
-- `bot/main.py`: arranque, carga de módulos, sincronización de comandos y manejo de errores
-- `bot/db.py`: SQLite
-- `bot/cogs/tickets.py`: el sistema de tickets
-- `bot/cogs/general.py`: `/ping` y `/ayuda`
-
-Para sumar una función nueva, creás `bot/cogs/<nombre>.py` y lo agregás a `EXTENSIONS` en `main.py`.
-
-## Eventos (estilo Raid-Helper)
-
-- `/eventos` en Discord da un enlace personal (15 min) a la web de eventos; la sesión dura 7 días.
-- **Plantillas**: solo el rol `EVENTS_ROLE_ID` (u organizadores con Gestionar servidor). Definen canal, menciones, roles con emoji y plazas, color, imagen y descripción.
-- **Eventos**: cualquiera que vea el canal de una plantilla. Se publica con @everyone (o lo que diga la plantilla) y botones para apuntarse por rol, Tentativo, Ausente y Desapuntarme.
-- `EVENT_REMIND_MINUTES` antes se avisa a los apuntados; al empezar se cierran las inscripciones.
-- La web sale a internet por el contenedor `cloudflared` (túnel rápido, URL aleatoria que el bot lee solo).
+```
+bot/
+  main.py         arranque, carga de módulos y manejo de errores
+  config.py       configuración (variables de entorno)
+  db.py           base de datos y migraciones
+  web.py          servidor web y API REST
+  cogs/           un módulo por función (tickets, events, split, economy…)
+  web_static/     frontend de la web
+tools/            utilidades (API de Discord, datos de Albion, cambio de token)
+tests/            simulacros
+vault/            documentación técnica (Obsidian): empieza por vault/00_INDEX.md
+```
