@@ -36,7 +36,8 @@ Indicador en la barra de este PC: módulo `bot-homeless` del shell de Omarchy (`
 - 429 de la API de Albion o de Discord: se reintenta solo.
 
 ## Versiones (git)
-Desde el 2026-11-26 el código está en git (`~/Work/discord-bot`) con copia en GitHub, repositorio **privado** `lucasgonz4lez/homeless-bot` (remoto `origin`, rama `master`). Tras cada commit: `git push`; tras cada etiqueta: `git push --tags`. `.env` y `data/` no entran nunca.
+Desde el 2026-11-26 el código está en git (`~/Work/discord-bot`) con copia en GitHub, repositorio **público** desde el 2026-12-04 `lucasgonz4lez/homeless-bot` (escaparate del CV del dueño) (remoto `origin`, rama `master`). Tras cada commit: `git push`; tras cada etiqueta: `git push --tags`. `.env` y `data/` no entran nunca.
+- El 2026-12-04 se reescribió el historial para que los commits y etiquetas usen la dirección privada de GitHub (`206461809+lucasgonz4lez@users.noreply.github.com`): los hashes anteriores ya no existen. Copia del historial viejo en `~/Work/.archivo/discord-bot-antes-email-2026-12-04.bundle`. Al ser público, nunca subir datos personales, tokens ni `data/`.
 - **Cada cambio = un commit** con mensaje en español que diga qué cambia para el servidor.
 - **Cada despliegue = una etiqueta** `vX.Y.Z`: Y sube con funciones nuevas, Z con arreglos. `v1.0.0` = estado en producción al empezar.
 - Se despliega **solo lo que está en un commit**: antes de `rsync`, `git status` limpio.
