@@ -12,7 +12,7 @@
 | `WEB_PORT` / `WEB_PUBLIC_URL` / `TUNNEL_METRICS_URL` | 8080 / vacío / cloudflared:2000 | Web |
 | `EVENT_CHANNEL_IDS` | (en .env) #content | Dónde se pueden publicar actividades |
 | `CONTENT_CHANNEL_ID` | 1526217691147538433 | Canal que se mantiene limpio |
-| `EVENT_MENTION_ROLE_IDS` | MIEMBRO, contenido | A quién menciona cada actividad |
+| `EVENT_MENTION_ROLE_IDS` | Ganker, contenido | A quién menciona cada actividad |
 | `TIMEZONE` | Europe/Madrid | Hora de «Cambiar hora» y copia diaria |
 | `EVENT_REMIND_MINUTES` | 15 | Aviso previo |
 | `BACKUP_CHANNEL_ID` | 🗄️・copias | Copias |
@@ -23,10 +23,10 @@
 | `LINK_ROLE_IDS` | cooldown | Roles que deben vincularse (además de los de mención) |
 | `LINKED_ROLE_ID` | 🔗 Vinculado | Marca de vinculado |
 | `MUSIC_BOT_IDS` | Jockie | Bots que entran a los canales de actividades |
-| `EVENT_VOICE_VIEW_ROLE_IDS` | MIEMBRO, contenido, cooldown | Ven los canales de actividades |
+| `EVENT_VOICE_VIEW_ROLE_IDS` | Ganker, contenido, cooldown | Ven los canales de actividades |
 | `EVENT_VOICE_CATEGORY_ID` | 🔊 VOZ | Dónde se crean |
 | `ACTIVITY_CHANNEL_ID` / `ACTIVITY_ROLE_IDS` / `ACTIVITY_BACKFILL_DAYS` | 📊・actividad / 3 roles / 60 | Panel de actividad |
-| `GUILD_ROLE_IDS` | MIEMBRO | Roles que se quitan al irse del gremio |
+| `GUILD_ROLE_IDS` | Ganker | Roles que se quitan al irse del gremio |
 | `SECURITY_CHANNEL_ID` | 🛡️・seguridad | Avisos de seguridad |
 | `TEMPVOICE_LOBBY_ID` | ➕ Crear canal | Entrada de los canales temporales (0 = desactivado) |
 

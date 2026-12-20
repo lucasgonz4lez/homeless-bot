@@ -1090,7 +1090,7 @@ class Events(commands.Cog):
     # ------------------------------------------------ canal de voz de la actividad
 
     async def sync_voice(self, ev: dict, create: bool = False) -> discord.VoiceChannel | None:
-        """Canal de voz de la actividad: lo ven MIEMBRO, contenido y cooldown, pero solo entran los apuntados (y el
+        """Canal de voz de la actividad: lo ven Ganker, contenido y cooldown, pero solo entran los apuntados (y el
         creador), con tantas plazas como apuntados.
         create=True lo crea si no existe (al avisar); si no, solo actualiza el que haya."""
         guild = self.guild

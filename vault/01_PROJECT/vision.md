@@ -5,7 +5,7 @@
 ## Para quién
 - **El dueño** (Malzahazir / 1lucwalker): gestiona repartos, dinero, reequips y donaciones. Muchas funciones son solo suyas (ver [[05_DECISIONS/reglas-del-dueno]]).
 - **Organizadores** (rol Organizador): crean plantillas y contenidos y gestionan actividades.
-- **Miembros** (MIEMBRO), **contenido** (gente de fuera que viene a las actividades) y **cooldown**: se apuntan a actividades, miran su saldo, la web, kills y builds.
+- **Miembros** (Ganker), **contenido** (gente de fuera que viene a las actividades) y **cooldown**: se apuntan a actividades, miran su saldo, la web, kills y builds.
 - **Staff de reclutamiento** (cazapanchos): tickets.
 - **Gente sin rol**: solo ve la postulación, Reclutamiento y el canal de voz Público.
 

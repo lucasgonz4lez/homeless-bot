@@ -10,7 +10,7 @@ Desde v1.2.0 (2026-11-26). Avisos en **🛡️・seguridad** (157560025840930002
 ## Anti-spam
 No aplica a bots, dueño ni quien pueda gestionar mensajes.
 - 6 mensajes en 5 s, el mismo texto 4 veces en 30 s (también entre canales) o 6+ menciones en un mensaje → se borran, **aislamiento** 10 min (1 h si repite en la hora) y aviso.
-- Invitaciones de Discord de gente **sin** MIEMBRO, contenido ni cooldown → se borran y avisa.
+- Invitaciones de Discord de gente **sin** Ganker, contenido ni cooldown → se borran y avisa.
 
 ## Anti-nuke y auditoría
 Escucha el registro de auditoría (`on_audit_log_entry_create`). Ignora al dueño y a este bot (que borra tickets y canales temporales).

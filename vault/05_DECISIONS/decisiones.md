@@ -13,5 +13,5 @@
 | Cancelar no borra el canal de voz (2026-11-20) | La gente seguía ahí |
 | Cambiar hora reabre (2026-11-20) | Mover actividades ya cerradas o canceladas |
 | `t=` en todas las peticiones a gameinfo | Un nodo devolvía datos de días atrás |
-| guildwatch solo quita MIEMBRO | contenido lo tienen aliados de otros gremios |
+| guildwatch solo quita Ganker | contenido lo tienen aliados de otros gremios |
 | Emojis de arma como emojis de aplicación | No gastan huecos del servidor |

@@ -1,5 +1,7 @@
 # Hilos de reparto automáticos (cogs/splitthreads.py)
 
+> **Desactivado desde v1.6.0 (2026-12-20)**: el servidor pasa a comunidad de gankeo. El cog no se carga (ver `EXTENSIONS` en `bot/main.py`) y su canal se borró; los mensajes están en `data/snapshot-canales-borrados-2026-12-20.json`.
+
 Desde v1.5.0 (2026-11-26). Sustituye a abrir a mano un mensaje + hilo en #splits y escribir «.» para hacer `/split`.
 
 ## Cuándo se abre el hilo

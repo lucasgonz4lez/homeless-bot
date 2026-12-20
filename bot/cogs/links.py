@@ -295,7 +295,7 @@ class Links(commands.Cog):
             f"🗑️ Vínculo de {usuario.mention} quitado." if cur.rowcount else f"{usuario.mention} no estaba vinculado.",
             ephemeral=True)
 
-    @staff.command(name="faltan", description="Quién de MIEMBRO, contenido o cooldown no se ha vinculado")
+    @staff.command(name="faltan", description="Quién de Ganker, contenido o cooldown no se ha vinculado")
     async def missing(self, interaction: discord.Interaction):
         linked = {r["user_id"] for r in await self.links()}
         role_ids = set(config.EVENT_MENTION_ROLE_IDS) | set(config.LINK_ROLE_IDS)

@@ -19,7 +19,7 @@ Instrucciones explícitas del dueño. Tienen prioridad sobre cualquier valor por
 - En #anuncios solo escribe GM.
 
 ## Producto
-- Las actividades mencionan a MIEMBRO y contenido (no @everyone ni cooldown).
+- Las actividades mencionan a Ganker y contenido (no @everyone ni cooldown).
 - Plantillas sin canal ni color; cada rol nuevo empieza con 1 plaza.
 - El embed del evento separa bloques con dos líneas en blanco.
 - Indicador del bot en la barra, no notificaciones de escritorio.

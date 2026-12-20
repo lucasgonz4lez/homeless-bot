@@ -8,7 +8,7 @@
   canales. La voz no se puede recuperar: empieza a contar desde que se instaló.
 - Cada 2 min se actualizan los mensajes del panel (resumen, más activos y menos activos de la semana y del mes);
   solo se edita lo que cambia. Si alguien borra uno, se vuelve a publicar el panel entero.
-- Analiza a los miembros con alguno de los roles ACTIVITY_ROLE_IDS (por defecto MIEMBRO, contenido y cooldown).
+- Analiza a los miembros con alguno de los roles ACTIVITY_ROLE_IDS (por defecto Ganker, contenido y cooldown).
 """
 import asyncio
 import json

@@ -1,6 +1,8 @@
 # Panel de actividad (cogs/activity.py)
 
-Canal 📊・actividad (solo lectura). Mide a los que tienen MIEMBRO, contenido o cooldown (`ACTIVITY_ROLE_IDS`).
+> **Desactivado desde v1.6.0 (2026-12-20)**: el servidor pasa a comunidad de gankeo. El cog no se carga (ver `EXTENSIONS` en `bot/main.py`) y su canal se borró; los mensajes están en `data/snapshot-canales-borrados-2026-12-20.json`.
+
+Canal 📊・actividad (solo lectura). Mide a los que tienen Ganker, contenido o cooldown (`ACTIVITY_ROLE_IDS`).
 
 - **Registro**: sesiones de voz (`activity_voice`; cambiar de canal no cuenta como entrada), mensajes por día (`activity_msgs`), última vez visto (`activity_seen`). Los bots no cuentan.
 - **Latido** cada minuto (`beat`): si el bot se apaga, las sesiones abiertas se cierran a la hora del último latido; al volver se abren las de quien siga en voz.

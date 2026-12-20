@@ -204,7 +204,7 @@ function openEventForm(tpl, ev = null) {
   if (ev) { f.title.value = ev.title; f.description.value = ev.description || ""; drawSlots(null, ev); loadSignups(ev); }
   else { drawChannels(); drawSlots(tpl); }
   $("#event-form-sub").textContent = ev ? `Cambia lo que quieras: se actualizará el mensaje en #${ev.channel_name} y los apuntados siguen en su rol. Un rol con gente no se puede quitar.`
-    : "Se publicará avisando a @MIEMBRO y @contenido. El texto y la imagen salen de la plantilla; aquí eliges cuántos de cada rol.";
+    : "Se publicará avisando a @Ganker y @contenido. El texto y la imagen salen de la plantilla; aquí eliges cuántos de cada rol.";
   $("#event-submit").textContent = ev ? "Guardar cambios" : "Publicar en Discord";
   showError("#event-error");
   $("#tpl-picker").hidden = true; $("#event-done").hidden = true; $("#event-form-wrap").hidden = false;

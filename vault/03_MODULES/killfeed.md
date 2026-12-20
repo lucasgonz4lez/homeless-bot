@@ -1,5 +1,7 @@
 # Kill feed (cogs/killfeed.py + killstats.py)
 
+> **Desactivado desde v1.6.0 (2026-12-20)**: el servidor pasa a comunidad de gankeo. El cog no se carga (ver `EXTENSIONS` en `bot/main.py`) y su canal se borró; los mensajes están en `data/snapshot-canales-borrados-2026-12-20.json`.
+
 - Cada 2 min publica en ☠️・kills las kills y muertes del gremio de Albion (`silent=True`, sin notificación).
 - `/events?guildId` solo da **kills**; las **muertes** se piden jugador por jugador (`/players/<id>/deaths`, las 10 últimas). Lista de miembros con caché de 1 h.
 - **Siempre con `t=<timestamp>`** (`get(path, fresh=True)`): un nodo de la API servía datos de días atrás (incidente del 15–18/11).

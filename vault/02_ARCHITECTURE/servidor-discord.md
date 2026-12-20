@@ -9,7 +9,7 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 | GM | 1404535250503204915 | Jefes; únicos que escriben en #anuncios |
 | Homeless (rol del bot) | 1567131545481777185 | |
 | cazapanchos | 1531382374087135415 | Staff de tickets/reclutamiento; puede mover miembros |
-| MIEMBRO | 1404542735284965437 | Miembro del gremio; da acceso al servidor. Se quita solo al irse del gremio en Albion |
+| Ganker | 1404542735284965437 | Miembro del gremio; da acceso al servidor. Se quita solo al irse del gremio en Albion |
 | Server Booster | 1534289406263820388 | |
 | cooldown | 1567563974147313805 | **Debe ver exactamente lo mismo que contenido** |
 | contenido | 1567193498208174110 | Gente de fuera del gremio que viene a actividades |
@@ -22,26 +22,22 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 
 **📝 POSTULACIÓN**: 📝・postulación (1404539789591707749, panel de tickets; lo ve la gente sin rol) · 💬・chat-público (1404545178915704865)
 
-**⚔️ GREMIO** (MIEMBRO, contenido y cooldown):
+**⚔️ GREMIO** (Ganker, contenido y cooldown):
 | Canal | ID | Uso |
 |---|---|---|
 | ⚖️・balance | 1524716891371995187 | Panel fijo de saldos con botones (solo lectura) |
 | 🎥・content | 1526217691147538433 | Anuncios de actividades (el bot lo mantiene limpio) |
-| 📢・cta | 1574501118493327383 | Avisos de CTA; solo escribe el dueño |
-| 💰・splits | 1567983543202877490 | Anuncios de repartos |
-| ☠️・kills | 1568087807593939065 | Kill feed (solo lectura) |
 | 🌐・web | 1568646362260840488 | Botón de entrar a la web (mensaje 1568646365570015283) |
 | 🔗・vincular | 1568807074387857428 | Panel de vincular (mensaje 1568807076753313794) |
 | 🎵・música | 1567195776008847521 | Jockie (`m!`), se borran los comandos a los 3 s |
-| 📊・actividad | 1573128439580463205 | Panel de actividad (solo lectura) |
 
-**🎲 COSAS RANDOM** (solo MIEMBRO, salvo excepciones): 💬・chat-general (1447358784824545364, también contenido/cooldown) · 🤡・racistadas · 💭・frases-célebres (solo GM y cazapanchos)
+**🎲 COSAS RANDOM** (solo Ganker, salvo excepciones): 💬・chat-general (1447358784824545364, también contenido/cooldown) · 🤡・racistadas · 💭・frases-célebres (solo GM y cazapanchos)
 
 **🔊 VOZ** (1234953138583244812, aquí se crean los 🎯 de actividades y los canales temporales):
 | Canal | ID | Quién |
 |---|---|---|
-| ➕ Crear canal | 1575598271630544926 | MIEMBRO, contenido, cooldown; al entrar crea un canal temporal → [[03_MODULES/tempvoice]] |
-| 🔊 General | 1234953138583244814 | MIEMBRO, contenido, cooldown, Jockie |
+| ➕ Crear canal | 1575598271630544926 | Ganker, contenido, cooldown; al entrar crea un canal temporal → [[03_MODULES/tempvoice]] |
+| 🔊 General | 1234953138583244814 | Ganker, contenido, cooldown, Jockie |
 | 🔊 General 2 | 1533150467893235792 | ídem |
 | 🔊 General 3 | 1404546456882516139 | ídem |
 | 🤫 No chapas | 1234953587671433397 | ídem, límite pequeño (Jockie ocupa plaza) |
@@ -57,5 +53,10 @@ Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de 
 
 ## Reglas de visibilidad
 - Sin rol: solo #postulación, #bienvenidas, 🎙️ Reclutamiento y 🌍 Público.
-- contenido y cooldown: lo mismo entre ellos; menos que MIEMBRO (no ven 🎲 salvo chat-general).
+- contenido y cooldown: lo mismo entre ellos; menos que Ganker (no ven 🎲 salvo chat-general).
 - Snapshots para deshacer cambios grandes en `data/snapshot-*.json` del portátil.
+
+## 2026-12-20 · Comunidad de gankeo
+- Se borraron 📢・cta, 💰・splits, ☠️・kills y 📊・actividad (mensajes en `data/snapshot-canales-borrados-2026-12-20.json`).
+- El rol **Ganker** (`1404542735284965437`) se llama ahora **Ganker**; mismo ID, así que la configuración no cambia.
+- Se expulsó a todos salvo el dueño, Tures, Fenix286, Metroid y Gerarkia25 (lista previa con roles en `data/snapshot-miembros-antes-expulsion-2026-12-20.json`). Saldos e historial de dinero a cero.

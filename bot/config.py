@@ -20,7 +20,7 @@ TUNNEL_METRICS_URL = os.getenv("TUNNEL_METRICS_URL", "http://cloudflared:2000/qu
 EVENT_CHANNEL_IDS = {int(x) for x in os.getenv("EVENT_CHANNEL_IDS", "").replace(" ", "").split(",") if x}
 # Canal de eventos que se mantiene limpio: solo los eventos abiertos, el que empieza antes abajo del todo.
 CONTENT_CHANNEL_ID = int(os.getenv("CONTENT_CHANNEL_ID") or 1526217691147538433)
-# Roles a los que avisa cada evento (por defecto MIEMBRO y contenido).
+# Roles a los que avisa cada evento (por defecto Ganker y contenido).
 EVENT_MENTION_ROLE_IDS = [int(x) for x in os.getenv("EVENT_MENTION_ROLE_IDS", "1404542735284965437,1567193498208174110")
                           .replace(" ", "").split(",") if x]
 TIMEZONE = os.getenv("TIMEZONE", "Europe/Madrid")  # zona de la hora que se escribe en «Cambiar hora»
@@ -41,17 +41,17 @@ LINKED_ROLE_ID = int(os.getenv("LINKED_ROLE_ID") or 1569468978571776012)
 # Canal de voz privado por actividad (se crea al avisar): categoría donde se crea
 # Bots de música que pueden entrar a los canales de voz privados de las actividades (Jockie Music)
 MUSIC_BOT_IDS = [int(x) for x in os.getenv("MUSIC_BOT_IDS", "412347257233604609").replace(" ", "").split(",") if x]
-# Roles que VEN los canales de voz de las actividades (sin poder entrar): MIEMBRO, contenido y cooldown
+# Roles que VEN los canales de voz de las actividades (sin poder entrar): Ganker, contenido y cooldown
 EVENT_VOICE_VIEW_ROLE_IDS = [int(x) for x in os.getenv("EVENT_VOICE_VIEW_ROLE_IDS", "1404542735284965437,1567193498208174110,1567563974147313805")
                              .replace(" ", "").split(",") if x]
 EVENT_VOICE_CATEGORY_ID = int(os.getenv("EVENT_VOICE_CATEGORY_ID") or 1234953138583244812)  # 🔊 VOZ
 
 # --- panel de actividad (📊・actividad) ---
 ACTIVITY_CHANNEL_ID = int(os.getenv("ACTIVITY_CHANNEL_ID") or 1573128439580463205)  # 0 = desactivado
-# Miembros que se analizan: los que tienen alguno de estos roles (MIEMBRO, contenido y cooldown)
+# Miembros que se analizan: los que tienen alguno de estos roles (Ganker, contenido y cooldown)
 ACTIVITY_ROLE_IDS = [int(x) for x in os.getenv("ACTIVITY_ROLE_IDS", "1404542735284965437,1567193498208174110,1567563974147313805")
                      .replace(" ", "").split(",") if x]
-# roles del gremio: se quitan solos a quien se va del gremio en Albion (MIEMBRO; contenido no: lo tienen aliados)
+# roles del gremio: se quitan solos a quien se va del gremio en Albion (Ganker; contenido no: lo tienen aliados)
 GUILD_ROLE_IDS = [int(x) for x in os.getenv("GUILD_ROLE_IDS", "1404542735284965437")
                   .split(",") if x.strip()]
 ACTIVITY_BACKFILL_DAYS = int(os.getenv("ACTIVITY_BACKFILL_DAYS") or 60)  # mensajes que se cuentan del historial al instalarlo

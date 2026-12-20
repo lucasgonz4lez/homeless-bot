@@ -6,7 +6,7 @@
 - Cuentas nuevas: cada entrada de una cuenta con menos de NEW_ACCOUNT_DAYS días se avisa (sin hacer nada).
 - Anti-spam (no aplica a quien puede gestionar mensajes): muchos mensajes seguidos, el mismo mensaje repetido
   (también en varios canales) o un mensaje con muchas menciones → se borran, aislamiento temporal (timeout) y aviso.
-  Invitaciones a otros servidores de gente sin rol (MIEMBRO, contenido o cooldown) → se borran.
+  Invitaciones a otros servidores de gente sin rol (Ganker, contenido o cooldown) → se borran.
 - Anti-nuke: si alguien (que no sea el dueño ni este bot) borra varios canales o roles, o banea/expulsa a varios
   en poco tiempo, se le quitan todos los roles y se avisa al dueño. Además se avisa de cada borrado de canal o rol,
   de bots añadidos y de roles a los que se da Administrador.

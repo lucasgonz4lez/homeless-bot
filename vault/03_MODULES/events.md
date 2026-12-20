@@ -13,7 +13,7 @@ publicar (web) ─► open ──(15 min antes: remind)──► hora de inicio 
                     └─ cancelar (web/Discord) ─► cancelled
 cancelled/closed ─ «Sí se hizo» ─► closed   ·   cancelled ─ «Reactivar» o cambiar hora futura ─► open
 ```
-- **Publicar**: mensaje en #content mencionando MIEMBRO y contenido (`EVENT_MENTION_ROLE_IDS`).
+- **Publicar**: mensaje en #content mencionando Ganker y contenido (`EVENT_MENTION_ROLE_IDS`).
 - **Recordatorio** (`REMIND_MINUTES`=15): MD a cada apuntado (si los tiene cerrados, se le menciona en una respuesta) y se crea el canal de voz.
 - **Inicio** (`tick`, cada 30 s): siempre `closed` + `save_roster`, aunque falten plazas (desde v1.5.0 ya no se autocancela). Si se hizo o no lo decide la voz → [[03_MODULES/splitthreads]].
 - **Cambiar hora**: botón 🕒 (siempre activo, también en cerradas y canceladas) o la web. Una hora futura **reabre** la actividad y la republica sin avisar. No se puede si ya tiene un reparto no deshecho.
@@ -28,7 +28,7 @@ cancelled/closed ─ «Sí se hizo» ─► closed   ·   cancelled ─ «Reacti
 Cada 5 min y tras cada cambio: en #content solo quedan las **abiertas** (la más próxima abajo, republicando en silencio para ordenar), las **cerradas durante 2 h** (`CLOSED_GRACE`) o hasta `keep_msg_until`, y las **canceladas 60 s** (`CANCELLED_GRACE`, en memoria `_cancel_keep`). Las respuestas a un anuncio se van con él. Los fijados no se tocan. Si se borra a mano el mensaje de una **abierta**, el bot la da por cancelada.
 
 ## Canal de voz por actividad (`sync_voice`, `cleanup_voice`)
-- Se crea al avisar: «🎯 <título>» en 🔊 VOZ. Lo **ven** MIEMBRO/contenido/cooldown (`EVENT_VOICE_VIEW_ROLE_IDS`); **entran** solo los apuntados con rol, el creador y Jockie. Límite = esas personas.
+- Se crea al avisar: «🎯 <título>» en 🔊 VOZ. Lo **ven** Ganker/contenido/cooldown (`EVENT_VOICE_VIEW_ROLE_IDS`); **entran** solo los apuntados con rol, el creador y Jockie. Límite = esas personas.
 - Se borra cuando, pasados 20 min del inicio (`VOICE_EMPTY_AFTER`), está vacío, o a las 12 h (`VOICE_MAX_AGE`). Cancelar **no** lo borra. `keep_voice=1` → nunca se borra solo.
 
 ## Apuntar a otros
