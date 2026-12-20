@@ -39,3 +39,5 @@ Cada 5 min y tras cada cambio: en #content solo quedan las **abiertas** (la más
 
 ## Constantes
 `MAX_ROLES=20`, `VOICE_EMPTY_AFTER=20 min`, `VOICE_MAX_AGE=12 h`, `CLOSED_GRACE=2 h`, `CANCELLED_GRACE=60 s`.
+
+> **v1.7.1 (2026-12-20)**: la limpieza de #content (`tidy`) está desactivada (`CONTENT_CHANNEL_ID = 0`). #content es un canal normal donde los Ganker escriben y nada se borra.

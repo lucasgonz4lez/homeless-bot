@@ -15,7 +15,8 @@ EVENTS_ROLE_ID = int(os.getenv("EVENTS_ROLE_ID") or 0) or None  # quién puede c
 # Canales donde se pueden publicar eventos (IDs separados por comas). Vacío = cualquiera donde la persona escriba.
 EVENT_CHANNEL_IDS = {int(x) for x in os.getenv("EVENT_CHANNEL_IDS", "").replace(" ", "").split(",") if x}
 # Canal de eventos que se mantiene limpio: solo los eventos abiertos, el que empieza antes abajo del todo.
-CONTENT_CHANNEL_ID = int(os.getenv("CONTENT_CHANNEL_ID") or 1526217691147538433)
+# 0 = sin limpieza (desde v1.7.1 #content es un canal normal; antes era 1526217691147538433).
+CONTENT_CHANNEL_ID = int(os.getenv("CONTENT_CHANNEL_ID") or 0)
 # Roles a los que avisa cada evento (por defecto Ganker y contenido).
 EVENT_MENTION_ROLE_IDS = [int(x) for x in os.getenv("EVENT_MENTION_ROLE_IDS", "1404542735284965437,1567193498208174110")
                           .replace(" ", "").split(",") if x]
