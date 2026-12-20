@@ -64,3 +64,4 @@ Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de 
 - Roles borrados: GM, cazapanchos, cooldown, contenido, Organizador (copia en `data/snapshot-roles-2026-12-20.json`). Quedan Ganker, BOTS, 🔗 Vinculado y los de integración.
 - Canal 🌐・web borrado con la web (v1.7.0).
 - 🌐・web vuelto a crear vacío (`1584325927905529947`) en ⚔️ GREMIO, debajo de #content; de momento solo lo ve el dueño (@everyone sin «Ver canal»).
+- Rol **Ganker abusador** (`1584329238973251815`, Administrador, se muestra aparte) justo debajo de BOTS. Lo tienen el dueño y dolaine2 (`695260579505373285`), que además tienen Ganker.
