@@ -33,6 +33,8 @@ BACKUP_CHANNEL_ID = int(os.getenv("BACKUP_CHANNEL_ID") or 1584292779033624666)  
 KILLS_CHANNEL_ID = int(os.getenv("KILLS_CHANNEL_ID") or 1568087807593939065)  # kills y muertes del gremio
 ALBION_GUILD_ID = os.getenv("ALBION_GUILD_ID", "MBlaAbIMTIuvEDZCJbpbQw")  # Los Vagabundos (servidor Europa)
 ALBION_API = os.getenv("ALBION_API", "https://gameinfo-ams.albiononline.com/api/gameinfo")
+# «Añadir split» de la web: canal de la actividad que se crea (ahí sale el anuncio del reparto). Por defecto #content.
+NEW_SPLIT_CHANNEL_ID = int(os.getenv("NEW_SPLIT_CHANNEL_ID") or 1526217691147538433)
 SPLITS_CHANNEL_ID = int(os.getenv("SPLITS_CHANNEL_ID") or 0)  # anuncios de los repartos; 0 = en el canal de la actividad (#splits se borró)
 BALANCE_CHANNEL_ID = int(os.getenv("BALANCE_CHANNEL_ID") or 1524716891371995187)  # /bal y !bal solo aquí (#balance)
 # Roles que deberían estar vinculados con Albion (además de los de EVENT_MENTION_ROLE_IDS); por defecto cooldown.

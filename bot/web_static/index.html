@@ -319,6 +319,25 @@
   <section id="view-splits" hidden>
     <div class="split">
       <div>
+        <div class="panel" style="margin-bottom:16px">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2>Añadir split</h2>
+            <button type="button" class="primary" id="ns-open">➕ Añadir split</button>
+          </div>
+          <form id="ns-form" hidden>
+            <p class="muted small">Para repartir algo que no salió de una actividad (un gankeo, por ejemplo). Al crearlo se abre su página: ahí eliges quién participa y pones las cantidades.</p>
+            <label>Título<input name="title" maxlength="100" required value="Gankeo"></label>
+            <div class="row">
+              <label>Día<input type="date" name="date" required></label>
+              <label>Hora<input type="time" name="time" required></label>
+            </div>
+            <div class="actions">
+              <button type="button" class="ghost" id="ns-cancel">Cancelar</button>
+              <button type="submit" class="primary">Crear y repartir</button>
+            </div>
+            <p class="error" id="ns-error" hidden></p>
+          </form>
+        </div>
         <div class="panel">
           <h2>Pendientes de repartir</h2>
           <p class="muted small">Eventos terminados en los últimos 30 días. Ábrelos desde aquí o con <code>/split</code> en Discord. Si un evento no se llegó a hacer, pulsa «No se hizo» (no cuenta la asistencia). Si se hizo pero no hay nada que repartir, pulsa «Sin split» (la asistencia sí cuenta). Las dos se pueden recuperar.</p>

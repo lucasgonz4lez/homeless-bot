@@ -228,6 +228,7 @@ class WebServer:
         r.add_get("/api/split", self.split_overview)
         r.add_put("/api/split/discounts", self.split_discounts)
         r.add_get("/api/split/event/{id:\\d+}", self.split_page)
+        r.add_post("/api/split/new", self.split_new)
         r.add_post("/api/split/event/{id:\\d+}/preview", self.split_preview)
         r.add_post("/api/split/event/{id:\\d+}/pay", self.split_pay)
         r.add_post("/api/split/{id:\\d+}/undo", self.split_undo)
@@ -936,6 +937,23 @@ class WebServer:
         if not ev or ev["guild_id"] != member.guild.id:
             raise web.HTTPNotFound(text=json.dumps({"error": "Ese evento no existe."}), content_type="application/json")
         return member, ev
+
+    async def split_new(self, request: web.Request):
+        """«Añadir split»: crea una actividad ya terminada, sin anuncio ni apuntados, para repartir algo que no salió
+        de un evento (un gankeo, por ejemplo). Los jugadores y las cantidades se ponen después en su página de split."""
+        member = await self.owner(request)
+        data = await self.body(request)
+        title = _str(data, "title", 1, 100, "Título")
+        start_ts = self._start(data)
+        if start_ts > time.time() + 300:
+            raise BadRequest("La fecha no puede ser futura: es para repartir algo que ya se hizo.")
+        cur = await self.db.conn.execute(
+            "INSERT INTO events (guild_id, title, description, channel_id, creator_id, start_ts, mention, roles, color, "
+            "status, created_at) VALUES (?, ?, '', ?, ?, ?, '[]', '[]', 0, 'closed', ?)",
+            (member.guild.id, title, config.NEW_SPLIT_CHANNEL_ID, member.id, start_ts, int(time.time())))
+        await self.db.conn.commit()
+        log.info("Split añadido a mano por %s: «%s» (evento %s)", member, title, cur.lastrowid)
+        return web.json_response({"id": cur.lastrowid})
 
     async def split_page(self, request: web.Request):
         member, ev = await self.split_event(request)

@@ -972,6 +972,26 @@ $("#tpl-delete").addEventListener("click", async () => {
 const money = (n) => (n || 0).toLocaleString("es-ES");
 const ON = { bags: "bolsas", items: "items", total: "total" };
 
+// «Añadir split»: actividad ya terminada, sin apuntados; se abre su página para elegir jugadores y cantidades
+$("#ns-open").addEventListener("click", () => {
+  const f = $("#ns-form"), d = new Date();
+  f.title.value = "Gankeo"; f.date.value = dateVal(d); f.time.value = timeVal(d);
+  $("#ns-error").hidden = true; f.hidden = false; $("#ns-open").hidden = true; f.title.focus(); f.title.select();
+});
+$("#ns-cancel").addEventListener("click", () => { $("#ns-form").hidden = true; $("#ns-open").hidden = false; });
+$("#ns-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button[type=submit]");
+  const start_ts = Math.floor(new Date(`${f.date.value}T${f.time.value}`).getTime() / 1000);
+  btn.disabled = true; $("#ns-error").hidden = true;
+  try {
+    const r = await api("POST", "/api/split/new", { title: f.title.value.trim(), start_ts });
+    f.hidden = true; $("#ns-open").hidden = false;
+    openSplitPage(r.id);
+  } catch (err) { $("#ns-error").textContent = err.message; $("#ns-error").hidden = false; }
+  finally { btn.disabled = false; }
+});
+
 async function loadSplits() {
   let d;
   try { d = await api("GET", "/api/split"); } catch (err) { return toast(err.message, true); }
