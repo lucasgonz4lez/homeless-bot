@@ -70,7 +70,7 @@ class TicketControls(discord.ui.View):
         super().__init__(timeout=None)
         self.cog = cog
 
-    @discord.ui.button(label="Aceptar como miembro", emoji="✅", style=discord.ButtonStyle.success,
+    @discord.ui.button(label="Aceptar como ganker", emoji="✅", style=discord.ButtonStyle.success,
                        custom_id="ticket:accept:member")
     async def accept_member(self, interaction: discord.Interaction, button: discord.ui.Button):
         await self.cog.accept(interaction, "member")
@@ -256,7 +256,7 @@ class Tickets(commands.Cog):
     # ------------------------------------------------ aceptar
 
     async def accept(self, interaction: discord.Interaction, kind: str):
-        """Da el rol (miembro o contenido) al dueño del ticket y lo cierra."""
+        """Da el rol (ganker o contenido) al dueño del ticket y lo cierra."""
         ticket = await self.current_ticket(interaction)
         if not ticket or not await self.require_staff(interaction):
             return
@@ -282,7 +282,7 @@ class Tickets(commands.Cog):
         reason = f"Aceptado por {interaction.user} (ticket #{ticket['number']})"
         await member.add_roles(role, reason=reason)
         other = guild.get_role(cfg[other_key] or 0)
-        if other and other in member.roles:  # miembro y contenido son excluyentes
+        if other and other in member.roles:  # ganker y contenido son excluyentes
             await member.remove_roles(other, reason=reason)
         await retry(lambda: interaction.channel.send(embed=discord.Embed(
             description=f"✅ {member.mention} ha sido aceptado como **{role.name}** por {interaction.user.mention}.",
@@ -390,15 +390,15 @@ class Tickets(commands.Cog):
             msg += f"\n⚠️ Me faltan permisos en esa categoría: {', '.join(missing)}."
         await interaction.response.send_message(msg, ephemeral=True)
 
-    @admin.command(name="roles", description="Roles que dan los botones «Aceptar como miembro / contenido»")
-    @app_commands.describe(miembro="Rol al aceptar como miembro", contenido="Rol al aceptar como contenido")
+    @admin.command(name="roles", description="Roles que dan los botones «Aceptar como ganker / contenido»")
+    @app_commands.describe(miembro="Rol al aceptar como ganker", contenido="Rol al aceptar como contenido")
     async def accept_roles(self, interaction: discord.Interaction, miembro: discord.Role,
                            contenido: discord.Role | None = None):
         if not await self.db.get_config(interaction.guild_id):
             return await interaction.response.send_message("Primero usa `/tickets config`.", ephemeral=True)
         await self.db.set_accept_roles(interaction.guild_id, miembro.id, contenido and contenido.id)
         await interaction.response.send_message(
-            f"✅ Aceptar como miembro → {miembro.mention}"
+            f"✅ Aceptar como ganker → {miembro.mention}"
             + (f" · Aceptar como contenido → {contenido.mention}" if contenido else ""),
             ephemeral=True,
         )
