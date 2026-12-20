@@ -18,9 +18,9 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 | 🔗 Vinculado | 1569468978571776012 | Sin permisos; marca a quien vinculó su cuenta |
 
 ## Canales
-**📢 INFORMACIÓN**: 📢・anuncios (1449363574316077078, solo GM escribe) · 📜・normas (1524473516697849866, mensaje fijado del bot 1567865581242163320) · 👋・bienvenidas (1449363498453962845, solo escribe el bot)
+**📢 INFORMACIÓN**: 📢・anuncios (1584292752173310093, solo GM escribe) · 📜・normas (1524473516697849866, mensaje fijado del bot 1567865581242163320) · 👋・bienvenidas (1584292761442721973, solo escribe el bot)
 
-**📝 POSTULACIÓN**: 📝・postulación (1404539789591707749, panel de tickets; lo ve la gente sin rol) · 💬・chat-público (1404545178915704865)
+**📝 POSTULACIÓN**: 📝・postulación (1404539789591707749, panel de tickets; lo ve la gente sin rol) · 💬・chat-público (1584292738105479432)
 
 **⚔️ GREMIO** (Ganker, contenido y cooldown):
 | Canal | ID | Uso |
@@ -29,9 +29,9 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 | 🎥・content | 1526217691147538433 | Anuncios de actividades (el bot lo mantiene limpio) |
 | 🌐・web | 1568646362260840488 | Botón de entrar a la web (mensaje 1568646365570015283) |
 | 🔗・vincular | 1568807074387857428 | Panel de vincular (mensaje 1568807076753313794) |
-| 🎵・música | 1567195776008847521 | Jockie (`m!`), se borran los comandos a los 3 s |
+| 🎵・música | 1584292697999413429 | Jockie (`m!`), se borran los comandos a los 3 s |
 
-**🎲 COSAS RANDOM** (solo Ganker, salvo excepciones): 💬・chat-general (1447358784824545364, también contenido/cooldown) · 🤡・racistadas · 💭・frases-célebres (solo GM y cazapanchos)
+**🎲 COSAS RANDOM** (solo Ganker, salvo excepciones): 💬・chat-general (1584292713455427768, también contenido/cooldown) · 🤡・racistadas · 💭・frases-célebres (solo GM y cazapanchos)
 
 **🔊 VOZ** (1234953138583244812, aquí se crean los 🎯 de actividades y los canales temporales):
 | Canal | ID | Quién |
@@ -44,9 +44,9 @@ Foto del 2026-11-26. Los IDs no cambian al renombrar. Para leer el estado actual
 | 🌍 Público | 1575474276021051534 | **Todos, también sin rol** (creado 2026-11-26) |
 | 🎙️ Reclutamiento | 1361348193027100742 | Sin rol y cazapanchos entran; los roles lo ven pero no entran |
 
-**🛠️ STAFF**: 🔒 Staff (voz) · 📋・comandos-staff (1568807998233641010, chuleta fijada 1568808000863473730: **actualizarla si cambian los comandos**) · 🔒・staff · 🗄️・copias (1568087806134329534, copias diarias) · 🛡️・seguridad (1575600258409300029, avisos de seguridad, solo admins)
+**🛠️ STAFF**: 🔒 Staff (voz) · 📋・comandos-staff (1568807998233641010, chuleta fijada 1568808000863473730: **actualizarla si cambian los comandos**) · 🔒・staff · 🗄️・copias (1584292779033624666, copias diarias) · 🛡️・seguridad (1575600258409300029, avisos de seguridad, solo admins)
 
-**🎫 TICKETS** (1567135875022717024): 📋・ticket-logs (1567135876902035568, logs de tickets y avisos de guildwatch) + un canal por ticket abierto.
+**🎫 TICKETS** (1567135875022717024): 📋・ticket-logs (1584292704979001498, logs de tickets y avisos de guildwatch) + un canal por ticket abierto.
 
 ## Ajustes del servidor
 Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de contenido explícito: todos.
@@ -60,3 +60,4 @@ Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de 
 - Se borraron 📢・cta, 💰・splits, ☠️・kills y 📊・actividad (mensajes en `data/snapshot-canales-borrados-2026-12-20.json`).
 - El rol **Ganker** (`1404542735284965437`) se llama ahora **Ganker**; mismo ID, así que la configuración no cambia.
 - Se expulsó a todos salvo el dueño, Tures, Fenix286, Metroid y Gerarkia25 (lista previa con roles en `data/snapshot-miembros-antes-expulsion-2026-12-20.json`). Saldos e historial de dinero a cero.
+- Se recrearon vacíos música, ticket-logs, chat-general, racistadas, frases-célebres, chat-público, anuncios, bienvenidas, staff y copias (IDs nuevos; viejo→nuevo en `data/canales-recreados-2026-12-20.json`, mensajes en `data/snapshot-canales-limpiados-2026-12-20.json`). Se borró el ticket 71 (boyborox, expulsado).

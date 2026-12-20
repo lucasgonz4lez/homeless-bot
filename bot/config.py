@@ -28,7 +28,7 @@ REMIND_MINUTES = int(os.getenv("EVENT_REMIND_MINUTES") or 15)
 
 
 # --- economía ---
-BACKUP_CHANNEL_ID = int(os.getenv("BACKUP_CHANNEL_ID") or 1568087806134329534)  # copia diaria de la base de datos
+BACKUP_CHANNEL_ID = int(os.getenv("BACKUP_CHANNEL_ID") or 1584292779033624666)  # copia diaria de la base de datos
 KILLS_CHANNEL_ID = int(os.getenv("KILLS_CHANNEL_ID") or 1568087807593939065)  # kills y muertes del gremio
 ALBION_GUILD_ID = os.getenv("ALBION_GUILD_ID", "MBlaAbIMTIuvEDZCJbpbQw")  # Los Vagabundos (servidor Europa)
 ALBION_API = os.getenv("ALBION_API", "https://gameinfo-ams.albiononline.com/api/gameinfo")
