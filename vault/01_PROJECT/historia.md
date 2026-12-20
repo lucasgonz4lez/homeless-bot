@@ -27,3 +27,4 @@ Fechas de 2026. Para el detalle de cada cambio, ver la nota del módulo.
 | 12-20 | #content sin limpieza automática: canal normal (v1.7.1). |
 | 12-20 | Web recuperada **solo para el dueño** con actividades, plantillas y splits; split reactivado con anuncios en el canal de la actividad (v1.8.0). Rol **Ganker abusador** (admin, rojo). |
 | 12-20 | Web solo con la pestaña Splits (v1.8.1). |
+| 12-20 | Botón «➕ Añadir split» en la web (v1.9.0). |

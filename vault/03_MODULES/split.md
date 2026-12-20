@@ -26,3 +26,6 @@ En el hilo donde se hizo `/split` o en #splits: menciona a cada uno con su canti
 
 ## Pendientes y marcas
 Pestaña Splits → pendientes. «No se hizo» (`split_skip`: fuera de repartos y asistencia) y «🚫 Sin split» (`no_split`: cuenta asistencia, no se reparte). Cancelados (30 días): «Sí se hizo», «Reactivar», «🕒 Cambiar hora».
+
+## Añadir split (v1.9.0)
+Desde la web: botón «➕ Añadir split» (título, por defecto «Gankeo», y fecha). Crea una actividad ya terminada sin apuntados en `NEW_SPLIT_CHANNEL_ID` y abre su página: los jugadores se añaden ahí. Pensado para gankeos; el botón de gankeo «de un par de números» que quiere el dueño puede salir de aquí.

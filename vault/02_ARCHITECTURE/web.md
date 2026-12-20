@@ -5,6 +5,8 @@
 > **Recuperada y recortada en v1.8.0 (2026-12-20)**: vuelve la web de antes, pero **solo entra el dueño** (`/login` y `auth()` rechazan a cualquier otro; `/eventos` oculto salvo administradores y solo da enlace al dueño). Pestañas visibles: Crear evento, Próximos, Plantillas y Splits; Tablón, Builds, Reequips, Movimientos y Kills están ocultas. Vuelve el túnel cloudflared. Botón «Entrar a la web» en 🌐・web (`1584325927905529947`).
 >
 > **v1.8.1**: la web solo tiene la pestaña **Splits** (Crear evento, Próximos y Plantillas ocultas; la API sigue). Título «Los Vagabundos · Splits».
+>
+> **v1.9.0**: botón **➕ Añadir split** en Splits → `POST /api/split/new {title, start_ts}` (solo dueño, fecha no futura) crea un evento `closed` sin roster en `NEW_SPLIT_CHANNEL_ID` (#content) y abre su página de split; ahí se añaden jugadores («add») y cantidades. El anuncio del reparto sale en #content.
 
 Servidor aiohttp dentro del propio bot, puerto 8080. Sale a internet por **cloudflared** (túnel rápido, URL `https://…trycloudflare.com` que **cambia en cada reinicio**; el bot la lee de `http://cloudflared:2000/quicktunnel`). Si hay `WEB_PUBLIC_URL` fija, se usa esa.
 
