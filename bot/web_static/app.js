@@ -1594,7 +1594,7 @@ $("#mv-more").addEventListener("click", () => loadMoney(true));
   $("#avatar").src = S.me.avatar; $("#username").textContent = S.me.name;
   $("#user").hidden = false; $("#tabs").hidden = false;
   $("#tab-templates").hidden = !(S.me.can_templates || S.me.is_owner);
-  $("#tab-splits").hidden = !S.me.is_owner;
+  $("#tab-splits").hidden = true;  // splits y kills desactivados (v1.6.0)
   $("#tab-regear").hidden = !S.me.is_owner;
   $("#tab-money").hidden = false;  // los movimientos los ve todo el mundo
   $("#tab-builds").hidden = false; drawBuildsTab();  // todos ven las builds; editar solo dueño y Organizadores
@@ -1603,11 +1603,9 @@ $("#mv-more").addEventListener("click", () => loadMoney(true));
   let tab = "create";
   try { tab = localStorage.getItem("tab") || "create"; } catch { /* nada */ }
   if (tab === "templates" && !(S.me.can_templates || S.me.is_owner)) tab = "create";
-  if (["splits", "regear"].includes(tab) && !S.me.is_owner) tab = "create";
+  if (["splits", "kills"].includes(tab)) tab = "create";
+  if (tab === "regear" && !S.me.is_owner) tab = "create";
   if (!["create", "events", "board", "templates", "builds", "splits", "regear", "money", "kills"].includes(tab)) tab = "create";
-  if (location.hash === "#kills") tab = "kills";
   if (location.hash === "#money") tab = "money";
-  const m = /^#split-(\d+)$/.exec(location.hash);
-  if (m) return openSplitPage(+m[1]);
   setTab(tab);
 })();

@@ -276,16 +276,14 @@ class Economy(commands.Cog):
             name = discord.utils.escape_markdown(m.display_name) if m else f"<@{r['user_id']}>"
             top.append(f"{medals[i]} {name} · {COIN} {fmt(r['amount'])}")
         e = discord.Embed(title="⚖️ Balance de Los Vagabundos", color=GOLD, description=(
-            "Aquí está el dinero de cada uno dentro del gremio: lo que cobras en los repartos de las actividades "
-            "(splits) y los reequips. Para cobrarlo en el juego, habla con el staff.\n\n"
+            "Aquí está el dinero de cada uno: lo que te da el staff y los reequips. "
+            "Para cobrarlo en el juego, habla con el staff.\n\n"
             "Pulsa los botones de abajo: **las respuestas solo las ves tú**."))
         e.add_field(name="🏛️ Bote del gremio", value=f"{COIN} **{fmt(bank)}**", inline=True)
         e.add_field(name="👥 En saldos de miembros", value=f"{COIN} **{fmt(row['total'])}** · {row['n']} personas",
                     inline=True)
         e.add_field(name="🏆 Top 5", value="\n".join(top) or "Todavía nadie tiene saldo.", inline=False)
         e.add_field(name="ℹ️ Cómo funciona", inline=False, value=(
-            "• **Splits**: al repartir una actividad, tu parte se suma aquí a las 3 h.\n"
-            "• **Donar**: en el anuncio del reparto puedes donar tu parte al bote del gremio.\n"
             "• **Reequips**: si mueres en una actividad, el gremio te lo puede reponer desde el bote.\n"
             "• Si te vas del servidor, tu saldo pasa al bote."))
         e.set_footer(text="Se actualiza al momento con cada movimiento")

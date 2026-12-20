@@ -845,7 +845,11 @@ class WebServer:
 
     @property
     def split_cog(self):
-        return self.bot.get_cog("Split")
+        cog = self.bot.get_cog("Split")
+        if cog is None:
+            raise web.HTTPNotFound(text=json.dumps({"error": "Los splits están desactivados."}),
+                                   content_type="application/json")
+        return cog
 
     async def split_overview(self, request: web.Request):
         member = await self.owner(request)
