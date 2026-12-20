@@ -16,3 +16,9 @@
 - Actualizar la chuleta de 📋・comandos-staff con `/apuntar`, `/desapuntar` y `/dinero dar`.
 - Revisar `/ayuda`.
 - La reestructuración → [[07_RESTRUCTURE/observaciones]].
+
+## 2026-12-20
+- [ ] **Botón de gankeo**: el dueño pone un par de números y se reparte. Solo lo ve él (ni Ganker ni otros). Lo definirá él.
+- [ ] README público desactualizado (habla de web, splits, kill feed): enseñar borrador al dueño antes de publicar.
+- [ ] Ticket «Aceptar como contenido»: el rol contenido ya no existe.
+- [ ] guildwatch puede quitar Ganker a quien sale del gremio de Albion; reequips sin kill feed: preguntar si se desactivan.

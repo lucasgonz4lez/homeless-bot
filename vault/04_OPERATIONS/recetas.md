@@ -16,6 +16,8 @@ python3 tools/dc.py PATCH "/guilds/{guild}/channels" '[{"id":"…","position":7}
 - Borrar canales: solo si el dueño lo pide (y el clasificador de Claude Code puede bloquearlo: dejar que lo haga el bot o el dueño).
 
 ## Llamar a la API de la web como el dueño (en el portátil)
+> **Obsoleto desde v1.7.0**: ya no hay web, así que esta receta no funciona.
+
 `/tmp/hdr.py` en el portátil (⚠️ en `/tmp`, se pierde; ver [[07_RESTRUCTURE/observaciones]]) firma una cookie de sesión:
 ```python
 from hdr import call

@@ -7,8 +7,8 @@ En producción desde el 2026-11-05, en el portátil `omarchy-2` (192.168.1.150) 
 
 ## Stack
 - Python 3.13, discord.py 2.x, aiosqlite (SQLite), aiohttp (web), Pillow (imágenes de builds)
-- Docker Compose: contenedor `discord-bot` y `discord-bot-tunnel` (cloudflared, túnel rápido)
-- Web: HTML, CSS y JavaScript a mano en `bot/web_static/` (sin framework ni build)
+- Docker Compose: contenedor `discord-bot` (el túnel cloudflared se quitó con la web en v1.7.0)
+- Web: **retirada en v1.7.0**, ver [[02_ARCHITECTURE/web]]
 - APIs externas: Discord, Albion gameinfo (`gameinfo-ams`), Albion Data Project (precios), render.albiononline.com (iconos)
 
 ## Mapa del vault

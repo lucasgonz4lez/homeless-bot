@@ -1,4 +1,4 @@
-"""Genera bot/web_static/albion.json (objetos y habilidades para el editor de builds) desde los dumps del juego.
+"""Genera bot/albion.json (objetos y habilidades para el editor de builds) desde los dumps del juego.
 
 Uso: python3 tools/albion_data.py <carpeta con items.json, spells.json y localization.json de ao-data/ao-bin-dumps>
 Volver a ejecutarlo tras un parche grande de Albion para tener armas y habilidades nuevas.
@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(sys.argv[1])
-OUT = Path(__file__).resolve().parent.parent / "bot" / "web_static" / "albion.json"
+OUT = Path(__file__).resolve().parent.parent / "bot" / "albion.json"
 
 WEAPON_CATS = {"arcanestaff", "axe", "bow", "crossbow", "cursestaff", "dagger", "firestaff", "froststaff", "hammer",
                "holystaff", "knuckles", "mace", "naturestaff", "quarterstaff", "spear", "sword", "shapeshifterstaff"}

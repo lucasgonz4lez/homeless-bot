@@ -61,3 +61,5 @@ Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de 
 - El rol **Ganker** (`1404542735284965437`) se llama ahora **Ganker**; mismo ID, así que la configuración no cambia.
 - Se expulsó a todos salvo el dueño, Tures, Fenix286, Metroid y Gerarkia25 (lista previa con roles en `data/snapshot-miembros-antes-expulsion-2026-12-20.json`). Saldos e historial de dinero a cero.
 - Se recrearon vacíos música, ticket-logs, chat-general, racistadas, frases-célebres, chat-público, anuncios, bienvenidas, staff y copias (IDs nuevos; viejo→nuevo en `data/canales-recreados-2026-12-20.json`, mensajes en `data/snapshot-canales-limpiados-2026-12-20.json`). Se borró el ticket 71 (boyborox, expulsado).
+- Roles borrados: GM, cazapanchos, cooldown, contenido, Organizador (copia en `data/snapshot-roles-2026-12-20.json`). Quedan Ganker, BOTS, 🔗 Vinculado y los de integración.
+- Canal 🌐・web borrado con la web (v1.7.0).

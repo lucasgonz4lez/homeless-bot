@@ -82,14 +82,6 @@ class BalancePanel(discord.ui.View):
         await interaction.response.send_message(
             embed=await self.cog.history_embed(interaction.user, interaction.guild_id), ephemeral=True)
 
-    @discord.ui.button(label="Ver en la web", emoji="🌐", style=discord.ButtonStyle.secondary, custom_id="bal:web")
-    async def web(self, interaction: discord.Interaction, button):
-        events = interaction.client.get_cog("Events")
-        if not events:
-            await interaction.response.send_message("La web no está disponible ahora mismo.", ephemeral=True)
-            return
-        await events.send_link(interaction, go="money")
-
 
 class Economy(commands.Cog):
     # solo el dueño del servidor; oculto al resto (además se comprueba al usarlo)

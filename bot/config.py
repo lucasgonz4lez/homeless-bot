@@ -12,10 +12,6 @@ MEMBERS_INTENT = os.getenv("MEMBERS_INTENT", "1") == "1"  # requiere activar Ser
 
 # --- eventos (estilo Raid-Helper) ---
 EVENTS_ROLE_ID = int(os.getenv("EVENTS_ROLE_ID") or 0) or None  # quién puede crear/editar plantillas
-WEB_PORT = int(os.getenv("WEB_PORT") or 8080)
-# URL pública fija de la web; si no hay, se pregunta al túnel rápido de cloudflared.
-WEB_PUBLIC_URL = os.getenv("WEB_PUBLIC_URL", "").rstrip("/")
-TUNNEL_METRICS_URL = os.getenv("TUNNEL_METRICS_URL", "http://cloudflared:2000/quicktunnel")
 # Canales donde se pueden publicar eventos (IDs separados por comas). Vacío = cualquiera donde la persona escriba.
 EVENT_CHANNEL_IDS = {int(x) for x in os.getenv("EVENT_CHANNEL_IDS", "").replace(" ", "").split(",") if x}
 # Canal de eventos que se mantiene limpio: solo los eventos abiertos, el que empieza antes abajo del todo.

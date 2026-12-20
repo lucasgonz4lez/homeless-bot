@@ -1,4 +1,4 @@
-"""Eventos estilo Raid-Helper: plantillas (se crean en la web), anuncio con mención a los roles y apuntarse por rol.
+"""Eventos estilo Raid-Helper: plantillas (antes se creaban en la web, ya retirada), anuncio con mención a los roles y apuntarse por rol.
 
 - Las plantillas solo las crean quienes tienen el rol EVENTS_ROLE_ID (Organizador).
 - Cualquiera que vea el canal de la plantilla puede crear un evento con ella.
@@ -9,6 +9,7 @@ import asyncio
 import io
 import json
 import logging
+import re
 import time
 from pathlib import Path
 from datetime import datetime, timedelta
@@ -20,7 +21,6 @@ from discord.ext import commands, tasks
 
 from bot import config, weaponemoji
 from bot.net import NET_ERRORS, retry
-from bot.web import WebServer
 
 log = logging.getLogger("bot.events")
 
@@ -147,11 +147,14 @@ def build_embed(ev: dict, signups: list[dict], leader: str) -> discord.Embed:
     return embed
 
 
+IMAGES = Path(config.DB_PATH).parent / "images"  # imágenes de plantillas subidas con la antigua web
+IMAGE_NAME = re.compile(r"^[0-9a-f]{24}\.(png|jpg|gif|webp)$")
+
+
 def uploaded_image(url: str | None) -> Path | None:
-    """Ruta de una imagen subida desde la web (/images/<nombre>), si existe."""
+    """Ruta de una imagen subida (antes desde la web, /images/<nombre>), si existe."""
     if not url or not url.startswith("/images/"):
         return None
-    from bot.web import IMAGE_NAME, IMAGES
     name = url[8:]
     path = IMAGES / name
     return path if IMAGE_NAME.match(name) and path.exists() else None
@@ -188,21 +191,6 @@ class EventButton(discord.ui.DynamicItem[discord.ui.Button], template=r"ev:(?P<e
 
     async def callback(self, interaction: discord.Interaction):
         await interaction.client.get_cog("Events").click(interaction, self.eid, self.act)
-
-
-class WebButton(discord.ui.DynamicItem[discord.ui.Button], template=r"web:open"):
-    """Botón fijo del canal de la web: da a quien lo pulsa su enlace personal (como /eventos)."""
-
-    def __init__(self):
-        super().__init__(discord.ui.Button(label="Entrar a la web", emoji="🌐", style=discord.ButtonStyle.primary,
-                                           custom_id="web:open"))
-
-    @classmethod
-    async def from_custom_id(cls, interaction, item, match):
-        return cls()
-
-    async def callback(self, interaction: discord.Interaction):
-        await interaction.client.get_cog("Events").send_link(interaction)
 
 
 def build_view(ev: dict) -> discord.ui.View | None:
@@ -262,7 +250,7 @@ def albion() -> dict:
     global _ALBION
     if _ALBION is None:
         try:
-            data = json.loads((Path(__file__).resolve().parent.parent / "web_static" / "albion.json").read_text())
+            data = json.loads((Path(__file__).resolve().parent.parent / "albion.json").read_text())
             _ALBION = {"items": {i["id"]: i for i in data["items"]}, "spells": data["spells"]}
         except (OSError, ValueError, KeyError):
             _ALBION = {"items": {}, "spells": {}}
@@ -368,7 +356,6 @@ class Events(commands.Cog):
         self.bot = bot
         self.db = bot.db
         self._locks: dict[int, asyncio.Lock] = {}
-        self.web = WebServer(bot, self)
         self._tidy_lock = asyncio.Lock()
         self._tasks: set[asyncio.Task] = set()
         self._overview_cache: dict[str, bytes] = {}
@@ -376,8 +363,7 @@ class Events(commands.Cog):
         self._voice_grace: dict[int, float] = {}  # evento recuperado → hasta cuándo no se borra su voz por vacía
 
     async def cog_load(self):
-        self.bot.add_dynamic_items(EventButton, WebButton)
-        await self.web.start()
+        self.bot.add_dynamic_items(EventButton)
         self.tick.start()
         self.tidy_loop.start()
         asyncio.create_task(self.prewarm_weapons())
@@ -386,7 +372,6 @@ class Events(commands.Cog):
         self.tick.cancel()
         self.tidy_loop.cancel()
         self.bot.remove_dynamic_items(EventButton)
-        await self.web.stop()
 
     def lock(self, eid: int) -> asyncio.Lock:
         return self._locks.setdefault(eid, asyncio.Lock())
@@ -1296,31 +1281,6 @@ class Events(commands.Cog):
             await interaction.followup.send(f"✅ {jugador.mention} quitado de **{ev['title']}**.", ephemeral=True)
         except EventError as e:
             await interaction.followup.send(str(e), ephemeral=True)
-
-    @app_commands.command(name="eventos", description="Abre la web de eventos (crear eventos y plantillas)")
-    @app_commands.guild_only()
-    async def eventos(self, interaction: discord.Interaction):
-        await self.send_link(interaction)
-
-    async def send_link(self, interaction: discord.Interaction, go: str = ""):
-        await interaction.response.defer(ephemeral=True)
-        base = await self.web.public_url()
-        if not base:
-            await interaction.followup.send("La web de eventos no está disponible ahora mismo. "
-                                            "Prueba en un minuto.", ephemeral=True)
-            return
-        url = base + "/login?t=" + self.web.sign(interaction.user.id, 15 * 60) + (f"&go={go}" if go else "")
-        view = discord.ui.View()
-        view.add_item(discord.ui.Button(label="Abrir la web de eventos", url=url, emoji="📅"))
-        extra = ("\nComo organizador también puedes crear y editar plantillas."
-                 if isinstance(interaction.user, discord.Member) and self.can_templates(interaction.user) else "")
-        msg = await interaction.followup.send(
-            f"Este enlace es **personal**, no lo compartas. Este mensaje se borra en {LINK_MESSAGE_TTL} s "
-            "(una vez dentro, la sesión dura 7 días)." + extra, view=view, ephemeral=True, wait=True)
-        try:
-            await msg.delete(delay=LINK_MESSAGE_TTL)
-        except discord.HTTPException:
-            pass  # ya lo cerró la persona
 
 
 async def setup(bot):

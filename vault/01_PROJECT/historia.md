@@ -23,3 +23,4 @@ Fechas de 2026. Para el detalle de cada cambio, ver la nota del módulo.
 | 11-26 | Canal de voz 🌍 Público; se crea este vault; git + GitHub privado (v1.0.0). **Canales de voz temporales** (v1.1.0). **Seguridad**: anti-raid, anti-spam, anti-nuke y límite de la web (v1.2.0); verificación Media; simulacro (v1.2.1). **#balance como panel fijo** (v1.3.0); respuestas de dinero privadas y MD al recibir con /dinero dar (v1.4.0). **Hilos de reparto automáticos por voz** y fin de la autocancelación (v1.5.0). |
 | 11-28 | Margen de los splits de 24 h a 3 h (v1.5.1). |
 | 12-20 | **Pasa a comunidad de gankeo**: expulsión de todos salvo 5, saldos e historial a cero, se quitan cta, splits, kills y actividad (v1.6.0), rol MIEMBRO → **Ganker**. |
+| 12-20 | Canales de charla recreados vacíos (v1.6.2). Roles borrados salvo Ganker, BOTS y 🔗 Vinculado. **Web retirada entera** con su túnel y el canal 🌐・web (v1.7.0). |
