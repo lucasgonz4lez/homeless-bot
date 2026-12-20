@@ -11,8 +11,8 @@ from bot.db import Database
 
 log = logging.getLogger("bot")
 
-EXTENSIONS = ("bot.cogs.general", "bot.cogs.tickets", "bot.cogs.welcome", "bot.cogs.autodelete", "bot.cogs.events", "bot.cogs.economy", "bot.cogs.backup", "bot.cogs.links", "bot.cogs.regear", "bot.cogs.guildwatch", "bot.cogs.tempvoice", "bot.cogs.security")
-# Desactivados desde v1.6.0 (comunidad de gankeo): split, splitthreads, killfeed, activity. El código sigue en bot/cogs/.
+EXTENSIONS = ("bot.cogs.general", "bot.cogs.tickets", "bot.cogs.welcome", "bot.cogs.autodelete", "bot.cogs.events", "bot.cogs.economy", "bot.cogs.split", "bot.cogs.backup", "bot.cogs.links", "bot.cogs.regear", "bot.cogs.guildwatch", "bot.cogs.tempvoice", "bot.cogs.security")
+# Desactivados desde v1.6.0 (comunidad de gankeo): splitthreads, killfeed, activity (split vuelve en v1.8.0). El código sigue en bot/cogs/.
 
 
 class Bot(commands.Bot):

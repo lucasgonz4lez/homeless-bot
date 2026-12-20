@@ -12,6 +12,10 @@ MEMBERS_INTENT = os.getenv("MEMBERS_INTENT", "1") == "1"  # requiere activar Ser
 
 # --- eventos (estilo Raid-Helper) ---
 EVENTS_ROLE_ID = int(os.getenv("EVENTS_ROLE_ID") or 0) or None  # quién puede crear/editar plantillas
+WEB_PORT = int(os.getenv("WEB_PORT") or 8080)
+# URL pública fija de la web; si no hay, se pregunta al túnel rápido de cloudflared.
+WEB_PUBLIC_URL = os.getenv("WEB_PUBLIC_URL", "").rstrip("/")
+TUNNEL_METRICS_URL = os.getenv("TUNNEL_METRICS_URL", "http://cloudflared:2000/quicktunnel")
 # Canales donde se pueden publicar eventos (IDs separados por comas). Vacío = cualquiera donde la persona escriba.
 EVENT_CHANNEL_IDS = {int(x) for x in os.getenv("EVENT_CHANNEL_IDS", "").replace(" ", "").split(",") if x}
 # Canal de eventos que se mantiene limpio: solo los eventos abiertos, el que empieza antes abajo del todo.
@@ -29,7 +33,7 @@ BACKUP_CHANNEL_ID = int(os.getenv("BACKUP_CHANNEL_ID") or 1584292779033624666)  
 KILLS_CHANNEL_ID = int(os.getenv("KILLS_CHANNEL_ID") or 1568087807593939065)  # kills y muertes del gremio
 ALBION_GUILD_ID = os.getenv("ALBION_GUILD_ID", "MBlaAbIMTIuvEDZCJbpbQw")  # Los Vagabundos (servidor Europa)
 ALBION_API = os.getenv("ALBION_API", "https://gameinfo-ams.albiononline.com/api/gameinfo")
-SPLITS_CHANNEL_ID = int(os.getenv("SPLITS_CHANNEL_ID") or 1567983543202877490)  # anuncios de los repartos
+SPLITS_CHANNEL_ID = int(os.getenv("SPLITS_CHANNEL_ID") or 0)  # anuncios de los repartos; 0 = en el canal de la actividad (#splits se borró)
 BALANCE_CHANNEL_ID = int(os.getenv("BALANCE_CHANNEL_ID") or 1524716891371995187)  # /bal y !bal solo aquí (#balance)
 # Roles que deberían estar vinculados con Albion (además de los de EVENT_MENTION_ROLE_IDS); por defecto cooldown.
 LINK_ROLE_IDS = [int(x) for x in os.getenv("LINK_ROLE_IDS", "1567563974147313805").replace(" ", "").split(",") if x]

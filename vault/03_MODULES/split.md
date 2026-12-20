@@ -1,6 +1,6 @@
 # Repartos (cogs/split.py + web)
 
-> **Desactivado desde v1.6.0 (2026-12-20)**: el servidor pasa a comunidad de gankeo. El cog no se carga (ver `EXTENSIONS` en `bot/main.py`) y su canal se borró; los mensajes están en `data/snapshot-canales-borrados-2026-12-20.json`.
+> **Reactivado en v1.8.0** (solo desde la web del dueño; los anuncios van al canal de la actividad porque `SPLITS_CHANNEL_ID = 0`). Antes: **desactivado en v1.6.0 (2026-12-20)**: el servidor pasa a comunidad de gankeo. El cog no se carga (ver `EXTENSIONS` en `bot/main.py`) y su canal se borró; los mensajes están en `data/snapshot-canales-borrados-2026-12-20.json`.
 
 Solo el **dueño del servidor**. `/split` (oculto al resto) da un enlace a la página del reparto; también se llega desde la pestaña Splits.
 

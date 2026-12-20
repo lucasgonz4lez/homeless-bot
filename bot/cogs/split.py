@@ -567,13 +567,15 @@ class Split(commands.Cog):
             return None
 
     async def destination(self, ev: dict):
-        """Dónde va el anuncio: el hilo donde se hizo /split; sin hilo (o si ya no existe), #splits."""
+        """Dónde va el anuncio: el hilo donde se hizo /split; sin hilo (o si ya no existe), SPLITS_CHANNEL_ID o el canal de la actividad."""
         t = await self.fetch(ev["split_thread"])
         return t if isinstance(t, discord.Thread) else self.bot.get_channel(config.SPLITS_CHANNEL_ID or ev["channel_id"])
 
     async def destination_name(self, ev: dict) -> str:
         target = await self.destination(ev)
-        return f"el hilo «{target.name}»" if isinstance(target, discord.Thread) else "#splits"
+        if isinstance(target, discord.Thread):
+            return f"el hilo «{target.name}»"
+        return f"#{target.name}" if target else "el canal de la actividad"
 
     async def tick(self, target, remove: bool = False) -> None:
         """✅ en el mensaje de #splits que abrió el hilo (comparte id con él), para ver desde el canal qué
@@ -673,7 +675,7 @@ class Split(commands.Cog):
         view.add_item(discord.ui.Button(label=f"Repartir «{ev['title']}»"[:80], url=url, emoji="💰"))
         msg = await interaction.followup.send(
             "Enlace **personal** a la página del reparto (bolsas, items, descuentos, costes extra y jugadores). "
-            f"El anuncio saldrá {'en este hilo' if here else 'en #splits: para que salga en un hilo, haz /split dentro de él'}. "
+            f"El anuncio saldrá {'en este hilo' if here else 'en el canal de la actividad: para que salga en un hilo, haz /split dentro de él'}. "
             "Este mensaje se borra en 60 s.", view=view, ephemeral=True, wait=True)
         try:
             await msg.delete(delay=60)

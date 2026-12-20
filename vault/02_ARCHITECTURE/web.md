@@ -1,6 +1,8 @@
 # Web (bot/web.py + bot/web_static)
 
 > **Retirada en v1.7.0 (2026-12-20)**: se borraron `bot/web.py`, `bot/web_static/` (salvo `albion.json`, que pasó a `bot/albion.json`), el túnel cloudflared, el canal 🌐・web, `/eventos` y los botones «Entrar a la web» / «Ver en la web». Sin la web ya no se pueden crear eventos ni plantillas. El dueño quiere en su lugar un **botón de gankeo** (poner un par de números y repartir), solo visible para él; pendiente.
+>
+> **Recuperada y recortada en v1.8.0 (2026-12-20)**: vuelve la web de antes, pero **solo entra el dueño** (`/login` y `auth()` rechazan a cualquier otro; `/eventos` oculto salvo administradores y solo da enlace al dueño). Pestañas visibles: Crear evento, Próximos, Plantillas y Splits; Tablón, Builds, Reequips, Movimientos y Kills están ocultas. Vuelve el túnel cloudflared. Botón «Entrar a la web» en 🌐・web (`1584325927905529947`).
 
 Servidor aiohttp dentro del propio bot, puerto 8080. Sale a internet por **cloudflared** (túnel rápido, URL `https://…trycloudflare.com` que **cambia en cada reinicio**; el bot la lee de `http://cloudflared:2000/quicktunnel`). Si hay `WEB_PUBLIC_URL` fija, se usa esa.
 

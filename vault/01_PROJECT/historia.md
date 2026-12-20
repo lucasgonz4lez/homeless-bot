@@ -25,3 +25,4 @@ Fechas de 2026. Para el detalle de cada cambio, ver la nota del módulo.
 | 12-20 | **Pasa a comunidad de gankeo**: expulsión de todos salvo 5, saldos e historial a cero, se quitan cta, splits, kills y actividad (v1.6.0), rol MIEMBRO → **Ganker**. |
 | 12-20 | Canales de charla recreados vacíos (v1.6.2). Roles borrados salvo Ganker, BOTS y 🔗 Vinculado. **Web retirada entera** con su túnel y el canal 🌐・web (v1.7.0). |
 | 12-20 | #content sin limpieza automática: canal normal (v1.7.1). |
+| 12-20 | Web recuperada **solo para el dueño** con actividades, plantillas y splits; split reactivado con anuncios en el canal de la actividad (v1.8.0). Rol **Ganker abusador** (admin, rojo). |
