@@ -63,3 +63,4 @@ Verificación **Media** (desde 2026-11-26) · 2FA para moderar: no · filtro de 
 - Se recrearon vacíos música, ticket-logs, chat-general, racistadas, frases-célebres, chat-público, anuncios, bienvenidas, staff y copias (IDs nuevos; viejo→nuevo en `data/canales-recreados-2026-12-20.json`, mensajes en `data/snapshot-canales-limpiados-2026-12-20.json`). Se borró el ticket 71 (boyborox, expulsado).
 - Roles borrados: GM, cazapanchos, cooldown, contenido, Organizador (copia en `data/snapshot-roles-2026-12-20.json`). Quedan Ganker, BOTS, 🔗 Vinculado y los de integración.
 - Canal 🌐・web borrado con la web (v1.7.0).
+- 🌐・web vuelto a crear vacío (`1584325927905529947`) en ⚔️ GREMIO, debajo de #content; de momento solo lo ve el dueño (@everyone sin «Ver canal»).
