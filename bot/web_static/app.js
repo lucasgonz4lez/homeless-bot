@@ -1589,19 +1589,14 @@ $("#mv-more").addEventListener("click", () => loadMoney(true));
 
 (async function init() {
   try { S.me = await api("GET", "/api/me"); } catch { return showLogin(); }
-  $("#guild-name").textContent = `${S.me.guild} · Eventos`;
+  $("#guild-name").textContent = `${S.me.guild} · Splits`;
   if (S.me.guild_icon) { $("#guild-icon").src = S.me.guild_icon; $("#guild-icon").hidden = false; }
   $("#avatar").src = S.me.avatar; $("#username").textContent = S.me.name;
   $("#user").hidden = false; $("#tabs").hidden = false;
-  // desde v1.8.0 la web es solo del dueño y se queda en lo básico: actividades (con plantillas) y splits
-  $("#tab-templates").hidden = false;
-  $("#tab-splits").hidden = false;
+  // desde v1.8.1 la web es solo del dueño y solo tiene Splits
   $("#tz-note").textContent = `Hora de tu dispositivo (${Intl.DateTimeFormat().resolvedOptions().timeZone}). En Discord cada uno la ve en su hora.`;
   await Promise.all([loadTemplates(), loadContents()]);
-  let tab = "create";
-  try { tab = localStorage.getItem("tab") || "create"; } catch { /* nada */ }
-  if (!["create", "events", "templates", "splits"].includes(tab)) tab = "create";
   const m = /^#split-(\d+)$/.exec(location.hash);
   if (m) return openSplitPage(+m[1]);
-  setTab(tab);
+  setTab("splits");
 })();

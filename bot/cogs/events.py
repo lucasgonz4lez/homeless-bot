@@ -1297,7 +1297,7 @@ class Events(commands.Cog):
         except EventError as e:
             await interaction.followup.send(str(e), ephemeral=True)
 
-    @app_commands.command(name="eventos", description="Abre la web de actividades y splits (solo el dueño)")
+    @app_commands.command(name="eventos", description="Abre la web de splits (solo el dueño)")
     @app_commands.guild_only()
     @app_commands.default_permissions(administrator=True)  # oculto al resto; solo el dueño entra
     async def eventos(self, interaction: discord.Interaction):
